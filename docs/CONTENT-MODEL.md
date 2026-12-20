@@ -15,6 +15,21 @@ Each service is stored as a WordPress entry in the private dashboard-managed `ma
 | Fee information | `_mana_fee` | State amount and any known fee components; do not guess. |
 | Official URL | `_mana_official_url` | Prefer the exact official department or application portal URL. |
 | Last verified date | `_mana_reviewed_on` | Use YYYY-MM-DD and update when the source is rechecked. |
+| Service categories | `mana_service_category` taxonomy | Assign one or more categories from the hierarchical service taxonomy. |
+
+## Service categories
+
+The hierarchical `mana_service_category` taxonomy groups directory entries. Initial top-level categories are:
+
+- Certificates & Registration / ధృవపత్రాలు & నమోదు
+- Land & Property / భూమి & ఆస్తి
+- Education & Scholarships / విద్య & స్కాలర్‌షిప్‌లు
+- Municipal Services / మున్సిపల్ సేవలు
+- Taxation & Finance / పన్నులు & ఆర్థిక సేవలు
+- Panchayat & Rural Services / పంచాయతీ & గ్రామీణ సేవలు
+- Citizen Service Portals / పౌర సేవల పోర్టల్స్
+
+A service may belong to more than one category. Editors should select categories that accurately describe the service; do not create duplicate categories with alternate spellings.
 
 ## Language selection and fallback
 
@@ -23,6 +38,7 @@ Each service is stored as a WordPress entry in the private dashboard-managed `ma
 - `language="both"` displays each populated language-specific title and description. If neither language-specific title or description is populated, it displays the legacy shared content.
 - Existing service posts do not require a migration. Editors can translate records gradually.
 - Search checks the legacy WordPress title/content and both language-specific title/description fields.
+- The public category selector filters by the selected category while preserving the selection across pagination.
 - The plugin does not machine-translate content. Editors are responsible for accurate Telugu and English wording.
 
 ## Editorial rules
