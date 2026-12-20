@@ -55,6 +55,10 @@ Test first on a staging site, not on the live website.
 - [ ] Test with the active theme and other installed plugins.
 - [ ] Review accessibility, security, performance, and compatibility before production use.
 
+## Deployment note (2026-12-20)
+
+Version 0.1.0 has been installed and activated on the live MANAINFO site. A signed-out homepage smoke check returned HTTP 200 after activation. This confirms the homepage remained reachable, but it does not replace end-to-end testing of service creation, shortcode rendering, theme compatibility, accessibility, or security. A staging environment was not available for this site when the initial activation was performed.
+
 ## Current limitations
 
 - No automatic translation.
