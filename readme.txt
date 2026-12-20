@@ -1,0 +1,55 @@
+=== MANAINFO Citizen Services Toolkit ===
+Contributors: raghavamobile
+Tags: citizen-services, telangana, meeseva, bilingual
+Requires at least: 6.4
+Requires PHP: 7.4
+Stable tag: 0.2.0
+License: GPLv3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
+
+Publish bilingual citizen-service information with an admin-managed service directory and the [manainfo_services] shortcode. Initially focused on Telangana, India.
+
+== Description ==
+
+MANAINFO Citizen Services Toolkit provides a WordPress content type for maintaining citizen-service descriptions, eligibility notes, document guidance, fee information, official URLs and review dates.
+
+Features:
+* Citizen Services content type in the WordPress dashboard.
+* Telugu and English descriptions entered by the editor.
+* Service metadata fields for eligibility, required documents, fees, official links and review dates.
+* [manainfo_services] shortcode with keyword search.
+* Responsive service cards and bilingual interface labels.
+* Registered metadata fields for authenticated WordPress editor workflows.
+
+The plugin does not automatically verify government rules, translate content, submit applications or collect citizen documents.
+
+== Installation ==
+
+1. Upload the plugin ZIP through WordPress Admin > Plugins > Add New > Upload Plugin, or copy the plugin directory into wp-content/plugins/.
+2. Activate MANAINFO Citizen Services Toolkit.
+3. Open Citizen Services > Add New and enter an item.
+4. Publish only after checking the official source, required documents, applicable fees and date.
+5. Add [manainfo_services] to a page.
+
+See docs/INSTALLATION.md for detailed instructions and a test checklist.
+
+== Shortcode ==
+
+[manainfo_services]
+[manainfo_services per_page="20" language="te"]
+[manainfo_services per_page="20" language="en"]
+
+The language attribute changes interface labels only. Service titles and body content must be written and maintained by the editor.
+
+== Disclaimer ==
+
+This is an independent information resource and is not affiliated with any government department. Verify current requirements with the relevant official department or portal. Do not store Aadhaar numbers, passwords, OTPs, bank details or other sensitive personal information in service entries.
+
+== Changelog ==
+
+= 0.2.0 =
+* Expose the service content type and service metadata to authenticated WordPress editors.
+* Document the live deployment and initial service directory.
+
+= 0.1.0 =
+* Initial service content type, metadata editor and shortcode.
