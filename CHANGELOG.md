@@ -10,5 +10,6 @@ All notable project changes are documented here.
 - Added a dashboard-managed Citizen Services content type.
 - Added service metadata fields and the `[manainfo_services]` shortcode.
 - Added bilingual Telugu/English interface labels, keyword search, and responsive card styles.
+- Installed and activated version 0.1.0 on the live MANAINFO site; the public homepage returned HTTP 200 in an initial smoke check.
 
-This is an early alpha. It has not yet been tested on the live MANAINFO website or released as a stable production plugin.
+This is an early alpha. Shortcode output and service-entry workflow still require end-to-end testing with verified service content; it is not a stable production release.
