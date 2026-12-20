@@ -34,7 +34,7 @@ The service text itself must be entered and maintained by the site editor. The p
 5. Add a title and description, complete the service details panel, then publish.
 6. Add `[manainfo_services]` to a WordPress page to display published service entries.
 
-See [docs/INSTALLATION.md](docs/INSTALLATION.md) for testing guidance.
+See [docs/INSTALLATION.md](docs/INSTALLATION.md) for setup guidance and [docs/TEST-REPORT.md](docs/TEST-REPORT.md) for the live deployment checks. The WordPress plugin directory metadata is in [readme.txt](readme.txt).
 
 ## Example shortcode
 
