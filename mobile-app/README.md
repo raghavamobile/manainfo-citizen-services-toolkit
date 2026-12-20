@@ -12,7 +12,7 @@ Native Android application for https://manainfo.com.
 - Independent-information-site disclaimer
 
 ## Build
-Requirements: Android Studio, JDK 17, Android SDK 35, Gradle 8.9+.
+Requirements: Android Studio, JDK 17, Android SDK 36, Gradle 8.11.1+.
 
 Open this `mobile-app` directory in Android Studio and run the `app` configuration, or from this directory run:
 
