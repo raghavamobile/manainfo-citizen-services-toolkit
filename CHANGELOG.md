@@ -6,7 +6,10 @@ All notable project changes are documented here.
 
 - Exposed the Citizen Services content type to authenticated WordPress REST tooling.
 - Registered service metadata fields with REST schemas, sanitizers, and editor capability checks.
-- Incremented the plugin version to 0.2.0.
+- Installed and activated plugin version 0.2.0 on the live MANAINFO website.
+- Published the Citizen Services Directory page and eight initial service listings with Telugu and English descriptions.
+- Tested live shortcode rendering, MeeSeva keyword filtering, and no-results behavior; the directory page returned HTTP 200.
+- Added a link to the directory from the existing Services & Information page.
 
 
 
@@ -18,6 +21,6 @@ All notable project changes are documented here.
 - Added a dashboard-managed Citizen Services content type.
 - Added service metadata fields and the `[manainfo_services]` shortcode.
 - Added bilingual Telugu/English interface labels, keyword search, and responsive card styles.
-- Installed and activated version 0.1.0 on the live MANAINFO site; the public homepage returned HTTP 200 in an initial smoke check.
+- Version 0.1.0 was the initial Alpha deployment and was subsequently updated to 0.2.0.
 
-This is an early alpha. Shortcode output and service-entry workflow still require end-to-end testing with verified service content; it is not a stable production release.
+The project remains an early alpha, not a stable production release. Additional browser/device, accessibility, security and service-content reviews remain necessary.
