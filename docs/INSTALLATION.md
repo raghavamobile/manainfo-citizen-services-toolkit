@@ -2,7 +2,7 @@
 
 ## Requirements
 
-The plugin header currently declares WordPress 6.4+ and PHP 7.4+. These are the project's initial compatibility targets, not a claim that the plugin has been tested across every supported version.
+The plugin header currently declares WordPress 6.4+ and PHP 7.4+. Version 0.2.0 also registers service metadata for authenticated WordPress REST editing. These are the project's initial compatibility targets, not a claim that the plugin has been tested across every supported version.
 
 ## Install from source
 
