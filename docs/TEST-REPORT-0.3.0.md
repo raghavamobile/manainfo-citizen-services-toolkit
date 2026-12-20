@@ -1,11 +1,12 @@
 # Test Report — Version 0.3.0
 
-## Release candidate
+## Released and deployed
 
 - Repository: https://github.com/raghavamobile/manainfo-citizen-services-toolkit
-- Branch: release/0.3.0
-- Plugin target version: 0.3.0
-- Live website currently running before rollout: https://manainfo.com
+- Merged pull request: https://github.com/raghavamobile/manainfo-citizen-services-toolkit/pull/1
+- Plugin version: 0.3.0
+- Live website: https://manainfo.com
+- Public directory: https://manainfo.com/citizen-services/
 
 ## Changes covered
 
@@ -29,23 +30,19 @@ The PHP contract test suite verifies:
 - Accepted/rejected official URL schemes.
 - Presence of pagination, unique search IDs and search-input bounds in the shortcode implementation.
 
-GitHub Actions is configured to execute PHP syntax lint and contract tests on PHP 7.4 and PHP 8.3 for pushes and pull requests. CI results for this branch must be checked before merge.
+GitHub Actions passed PHP syntax lint and all contract tests on both PHP 7.4 and PHP 8.3 for the release commit. The PR checks also completed successfully before merge.
 
-## Live rollout gate
+## Live deployment checks
 
-Do not deploy this branch to the live MANAINFO site until:
-1. Both PHP CI matrix jobs pass.
-2. A review of the branch diff finds no regressions.
-3. The existing 0.2.0 installation can be backed out by uploading its prior ZIP if needed.
-
-After deployment, verify:
-- The directory page returns HTTP 200.
-- Search returns a matching record and a no-results state.
-- More than one page of results produces working next/previous links.
-- The search term is retained when changing pages.
-- show_search="no" hides the search form.
-- Existing service entries and the site's home page remain available.
+- Plugin version 0.3.0 installed and active on MANAINFO.
+- Public directory page returns HTTP 200.
+- Six of the eight published service entries appear on page 1; the other two appear on page 2.
+- MeeSeva keyword search returns the matching listing.
+- A deliberately unmatched search returns the no-results state with HTTP 200.
+- A search for “Telangana” combined with page 2 preserves the query and returns the matching second-page item.
+- Homepage and existing Services & Information page remain available.
+- Structural scan reports 0 missing image alt attributes, 0 empty links and 0 links-to-nowhere.
 
 ## Limitations
 
-The contract tests are lightweight tests using WordPress function stubs, not a full WordPress integration suite. They do not replace browser/device testing, a formal accessibility audit, a penetration test or a staging-site rollout. The live WordPress host did not expose a staging environment during the initial 0.2.0 deployment.
+The contract tests are lightweight tests using WordPress function stubs, not a full WordPress integration suite. They do not replace browser/device testing, a formal accessibility audit, a penetration test or a staging-site rollout. The live WordPress host did not expose a staging environment during deployment. These checks do not constitute a full browser/device matrix, WordPress integration suite, formal accessibility audit or penetration test.
