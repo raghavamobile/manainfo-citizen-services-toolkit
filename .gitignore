@@ -8,6 +8,13 @@
 /node_modules/
 /dist/
 /build/
+.gradle/
+local.properties
+
+# Android signing material - NEVER COMMIT
+*.jks
+*.keystore
+keystore.properties
 
 # Test and tool caches
 .phpunit.cache/
