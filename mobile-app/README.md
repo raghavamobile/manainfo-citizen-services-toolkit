@@ -25,6 +25,9 @@ APK output:
 Application ID: `com.manainfo.app`  
 Version: `1.0.0` (versionCode 1)
 
+## Release signing
+See [RELEASE-SIGNING.md](RELEASE-SIGNING.md) for the secure owner-managed upload-key setup and signed APK/AAB workflow. Never commit signing material.
+
 ## Important release steps
 1. Confirm the final application name, icon, screenshots and privacy policy.
 2. Test on physical Android devices and slow/mobile networks.
