@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
@@ -73,8 +74,9 @@ private fun ManaInfoHome() {
     var articles by remember { mutableStateOf<List<Article>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf(false) }
+    var refreshKey by remember { mutableIntStateOf(0) }
     val categories = listOf(
-        Triple("పౌర సేవలు", "Citizen Services", "$SITE/application-forms/"),
+        Triple("పౌర సేవలు", "Citizen Services", "$SITE/citizen-services/"),
         Triple("ప్రభుత్వ పథకాలు", "Government Schemes", "$SITE/government-schemes/"),
         Triple("భూమి & ఆస్తి", "Land & Property", "$SITE/land-property-services/"),
         Triple("ఫైనాన్స్ & బ్యాంకింగ్", "Finance & Banking", "$SITE/financial-services/"),
@@ -83,7 +85,8 @@ private fun ManaInfoHome() {
         Triple("టెక్నాలజీ", "Technology", "$SITE/technology-digital-services/"),
         Triple("స్టడీ మెటీరియల్", "Study Materials", "$SITE/study-materials/")
     )
-    LaunchedEffect(search) {
+    LaunchedEffect(search, refreshKey) {
+        delay(350)
         loading = true
         error = false
         try { articles = loadArticles(search) } catch (_: Exception) { error = true }
@@ -157,7 +160,10 @@ private fun ManaInfoHome() {
                 style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
             if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (error) item {
-                Text(if (telugu) "కథనాలు లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ తనిఖీ చేయండి." else "Could not load articles. Check your connection.")
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(if (telugu) "కథనాలు లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ తనిఖీ చేయండి." else "Could not load articles. Check your connection.")
+                    OutlinedButton(onClick = { refreshKey++ }) { Text(if (telugu) "మళ్లీ ప్రయత్నించండి" else "Try again") }
+                }
             }
             if (!loading && !error && articles.isEmpty()) item {
                 Text(if (telugu) "కథనాలు కనుగొనబడలేదు." else "No articles found.")
