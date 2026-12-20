@@ -2,6 +2,18 @@
 
 All notable project changes are documented here.
 
+## 0.4.0 - 2026-12-20
+
+- Add separate Telugu and English service title fields.
+- Add separate Telugu and English plain-text description fields.
+- Render Telugu, English or bilingual titles and descriptions according to the shortcode language attribute.
+- Fall back to the legacy WordPress title and content when translated fields are empty, so existing records need no migration.
+- Extend keyword search to legacy post content and both languages' title and description metadata.
+- Add automated contract coverage for registered language fields, language-tagged output and multilingual search.
+- Preserve the existing service metadata, pagination, security and shortcode behavior.
+
+
+
 ## 0.3.0 - 2026-12-20
 
 - Add accessible previous/next pagination to the service directory shortcode.

@@ -2,7 +2,7 @@
 
 ## Requirements
 
-The plugin header currently declares WordPress 6.4+ and PHP 7.4+. Version 0.3.0 includes accessible pagination, stricter field sanitization and authenticated REST metadata permissions. These are the project's initial compatibility targets, not a claim that the plugin has been tested across every supported version.
+The plugin header currently declares WordPress 6.4+ and PHP 7.4+. Version 0.4.0 adds separate Telugu and English service title/description fields and cross-language keyword search. These are the project's initial compatibility targets, not a claim that the plugin has been tested across every supported version.
 
 ## Install from source
 
@@ -18,7 +18,11 @@ The plugin header currently declares WordPress 6.4+ and PHP 7.4+. Version 0.3.0 
 1. Open **Citizen Services → Add New**.
 2. Enter a service title.
 3. Add a description in the WordPress editor. The description can contain Telugu, English, or both.
-4. Complete the Service Details panel:
+4. Complete the Service Details panel. Add localized title/description fields for Telugu and English where available:
+   - Telugu service title
+   - English service title
+   - Telugu description
+   - English description
    - Eligibility
    - Required documents (one item per line)
    - Fee information
@@ -36,9 +40,10 @@ Create or edit a WordPress page and add one of these shortcodes:
 [manainfo_services per_page="20" language="te"]
 [manainfo_services per_page="20" language="en"]
 [manainfo_services per_page="10" show_search="no"]
+[manainfo_services per_page="10" language="te"]
 ```
 
-The `language` attribute controls interface labels. It does not translate the service title or body. Editors must write and maintain bilingual service content themselves. The `per_page` attribute is limited to 1–50. `show_search="no"` hides the search form. The directory uses previous/next pagination when more results are available.
+The `language` attribute selects Telugu (`te`), English (`en`) or bilingual (`both`) titles and descriptions. It does not translate content. If a selected language field is empty, the shortcode falls back to the legacy shared title/content. In `both` mode, populated localized fields are rendered separately. The `per_page` attribute is limited to 1–50. `show_search="no"` hides the search form. The directory uses previous/next pagination when more results are available.
 
 ## Automated checks
 

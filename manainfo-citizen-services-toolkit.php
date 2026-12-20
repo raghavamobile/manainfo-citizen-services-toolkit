@@ -3,7 +3,7 @@
  * Plugin Name: MANAINFO Citizen Services Toolkit
  * Plugin URI: https://manainfo.com/
  * Description: Publish bilingual citizen-service information using a service content type and the [manainfo_services] shortcode.
- * Version: 0.3.0
+ * Version: 0.4.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: MANAINFO
@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Core plugin class.
  */
 final class MANAINFO_Citizen_Services_Toolkit {
-	const VERSION   = '0.3.0';
+	const VERSION   = '0.4.0';
 	const POST_TYPE = 'mana_service';
 	const NONCE_KEY = 'manainfo_service_meta_nonce';
 
@@ -84,11 +84,15 @@ final class MANAINFO_Citizen_Services_Toolkit {
 		// Expose only service information to authenticated WordPress editors via REST.
 		// Published entries remain intended for public display through the shortcode.
 		$meta_fields = array(
-			'_mana_eligibility'  => 'sanitize_textarea_field',
-			'_mana_documents'    => 'sanitize_textarea_field',
-			'_mana_fee'          => 'sanitize_text_field',
-			'_mana_official_url' => array( __CLASS__, 'sanitize_official_url' ),
-			'_mana_reviewed_on'  => array( __CLASS__, 'sanitize_reviewed_date' ),
+			'_mana_title_te'       => 'sanitize_text_field',
+			'_mana_title_en'       => 'sanitize_text_field',
+			'_mana_description_te' => 'sanitize_textarea_field',
+			'_mana_description_en' => 'sanitize_textarea_field',
+			'_mana_eligibility'    => 'sanitize_textarea_field',
+			'_mana_documents'      => 'sanitize_textarea_field',
+			'_mana_fee'            => 'sanitize_text_field',
+			'_mana_official_url'   => array( __CLASS__, 'sanitize_official_url' ),
+			'_mana_reviewed_on'    => array( __CLASS__, 'sanitize_reviewed_date' ),
 		);
 
 		foreach ( $meta_fields as $meta_key => $sanitize_callback ) {
@@ -173,6 +177,22 @@ final class MANAINFO_Citizen_Services_Toolkit {
 		wp_nonce_field( 'manainfo_save_service_meta', self::NONCE_KEY );
 
 		$fields = array(
+			'_mana_title_te' => array(
+				'label' => __( 'Service title in Telugu / సేవ పేరు (తెలుగు)', 'manainfo-citizen-services-toolkit' ),
+				'type'  => 'text',
+			),
+			'_mana_title_en' => array(
+				'label' => __( 'Service title in English', 'manainfo-citizen-services-toolkit' ),
+				'type'  => 'text',
+			),
+			'_mana_description_te' => array(
+				'label' => __( 'Description in Telugu / వివరణ (తెలుగు)', 'manainfo-citizen-services-toolkit' ),
+				'type'  => 'textarea',
+			),
+			'_mana_description_en' => array(
+				'label' => __( 'Description in English', 'manainfo-citizen-services-toolkit' ),
+				'type'  => 'textarea',
+			),
 			'_mana_eligibility' => array(
 				'label' => __( 'Eligibility / అర్హత', 'manainfo-citizen-services-toolkit' ),
 				'type'  => 'textarea',
@@ -207,7 +227,7 @@ final class MANAINFO_Citizen_Services_Toolkit {
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
-		echo '<p class="description">' . esc_html__( 'Enter service information in Telugu and/or English. Always add a reliable official source and review date.', 'manainfo-citizen-services-toolkit' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Enter Telugu and English titles and descriptions separately. If a language field is empty, the directory falls back to the legacy shared title or content.', 'manainfo-citizen-services-toolkit' ) . '</p>';
 	}
 
 	/**
@@ -234,6 +254,8 @@ final class MANAINFO_Citizen_Services_Toolkit {
 		}
 
 		$text_fields = array(
+			'_mana_description_te',
+			'_mana_description_en',
 			'_mana_eligibility',
 			'_mana_documents',
 		);
@@ -249,7 +271,12 @@ final class MANAINFO_Citizen_Services_Toolkit {
 			}
 		}
 
-		$single_line_fields = array( '_mana_fee', '_mana_reviewed_on' );
+		$single_line_fields = array(
+			'_mana_title_te',
+			'_mana_title_en',
+			'_mana_fee',
+			'_mana_reviewed_on',
+		);
 		foreach ( $single_line_fields as $key ) {
 			$value = ( isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) )
 				? sanitize_text_field( wp_unslash( $_POST[ $key ] ) )
@@ -273,6 +300,44 @@ final class MANAINFO_Citizen_Services_Toolkit {
 		} else {
 			update_post_meta( $post_id, '_mana_official_url', $url );
 		}
+	}
+
+	/**
+	 * Extend WordPress search to match both Telugu and English service metadata.
+	 *
+	 * @param string   $search_sql Existing search SQL.
+	 * @param WP_Query $query      Current query.
+	 * @return string
+	 */
+	public function filter_search_all_languages( $search_sql, $query ) {
+		$term = $query->get( 'mana_search_all_languages' );
+		if ( ! is_string( $term ) || '' === $term ) {
+			return $search_sql;
+		}
+
+		global $wpdb;
+		$like = '%' . $wpdb->esc_like( $term ) . '%';
+
+		return $wpdb->prepare(
+			" AND (
+				{$wpdb->posts}.post_title LIKE %s
+				OR {$wpdb->posts}.post_content LIKE %s
+				OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} AS mana_title_te WHERE mana_title_te.post_id = {$wpdb->posts}.ID AND mana_title_te.meta_key = %s AND mana_title_te.meta_value LIKE %s )
+				OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} AS mana_title_en WHERE mana_title_en.post_id = {$wpdb->posts}.ID AND mana_title_en.meta_key = %s AND mana_title_en.meta_value LIKE %s )
+				OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} AS mana_description_te WHERE mana_description_te.post_id = {$wpdb->posts}.ID AND mana_description_te.meta_key = %s AND mana_description_te.meta_value LIKE %s )
+				OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} AS mana_description_en WHERE mana_description_en.post_id = {$wpdb->posts}.ID AND mana_description_en.meta_key = %s AND mana_description_en.meta_value LIKE %s )
+			)",
+			$like,
+			$like,
+			'_mana_title_te',
+			$like,
+			'_mana_title_en',
+			$like,
+			'_mana_description_te',
+			$like,
+			'_mana_description_en',
+			$like
+		);
 	}
 
 	/**
@@ -344,16 +409,22 @@ final class MANAINFO_Citizen_Services_Toolkit {
 		);
 
 		if ( '' !== $search ) {
-			$query_args['s'] = $search;
+			$query_args['s']                         = $search;
+			$query_args['mana_search_all_languages'] = $search;
+			add_filter( 'posts_search', array( $this, 'filter_search_all_languages' ), 10, 2 );
 		}
 
 		$services = new WP_Query( $query_args );
 
 		// Keep out-of-range page numbers from producing a misleading empty directory.
 		if ( $services->max_num_pages > 0 && $current_page > $services->max_num_pages ) {
-			$current_page      = $services->max_num_pages;
+			$current_page       = $services->max_num_pages;
 			$query_args['paged'] = $current_page;
-			$services          = new WP_Query( $query_args );
+			$services            = new WP_Query( $query_args );
+		}
+
+		if ( '' !== $search ) {
+			remove_filter( 'posts_search', array( $this, 'filter_search_all_languages' ), 10 );
 		}
 
 		ob_start();
@@ -382,14 +453,46 @@ final class MANAINFO_Citizen_Services_Toolkit {
 						$documents   = get_post_meta( $post_id, '_mana_documents', true );
 						$fee          = get_post_meta( $post_id, '_mana_fee', true );
 						$official_url = get_post_meta( $post_id, '_mana_official_url', true );
-						$reviewed_on  = get_post_meta( $post_id, '_mana_reviewed_on', true );
+						$reviewed_on       = get_post_meta( $post_id, '_mana_reviewed_on', true );
+						$title_te          = get_post_meta( $post_id, '_mana_title_te', true );
+						$title_en          = get_post_meta( $post_id, '_mana_title_en', true );
+						$description_te    = get_post_meta( $post_id, '_mana_description_te', true );
+						$description_en    = get_post_meta( $post_id, '_mana_description_en', true );
+						$legacy_title      = get_the_title();
+						$legacy_content    = get_the_content();
+						$legacy_excerpt    = has_excerpt() ? get_the_excerpt() : '';
+						$has_language_titles = ( '' !== $title_te || '' !== $title_en );
+						$has_language_descriptions = ( '' !== $description_te || '' !== $description_en );
 						?>
 						<article class="manainfo-cst__card">
-							<h2 class="manainfo-cst__title"><?php echo esc_html( get_the_title() ); ?></h2>
-							<?php if ( get_the_content() ) : ?>
-								<div class="manainfo-cst__description"><?php echo wp_kses_post( apply_filters( 'the_content', get_the_content() ) ); ?></div>
-							<?php elseif ( has_excerpt() ) : ?>
-								<div class="manainfo-cst__description"><?php echo esc_html( get_the_excerpt() ); ?></div>
+							<h2 class="manainfo-cst__title">
+								<?php if ( 'te' === $language ) : ?>
+									<span lang="te"><?php echo esc_html( '' !== $title_te ? $title_te : $legacy_title ); ?></span>
+								<?php elseif ( 'en' === $language ) : ?>
+									<span lang="en"><?php echo esc_html( '' !== $title_en ? $title_en : $legacy_title ); ?></span>
+								<?php elseif ( $has_language_titles ) : ?>
+									<?php if ( '' !== $title_te ) : ?><span lang="te"><?php echo esc_html( $title_te ); ?></span><?php endif; ?>
+									<?php if ( '' !== $title_en ) : ?><span lang="en"><?php echo esc_html( $title_en ); ?></span><?php endif; ?>
+								<?php else : ?>
+									<?php echo esc_html( $legacy_title ); ?>
+								<?php endif; ?>
+							</h2>
+
+							<?php if ( 'te' === $language && '' !== $description_te ) : ?>
+								<div class="manainfo-cst__description" lang="te"><?php echo nl2br( esc_html( $description_te ) ); ?></div>
+							<?php elseif ( 'en' === $language && '' !== $description_en ) : ?>
+								<div class="manainfo-cst__description" lang="en"><?php echo nl2br( esc_html( $description_en ) ); ?></div>
+							<?php elseif ( 'both' === $language && $has_language_descriptions ) : ?>
+								<?php if ( '' !== $description_te ) : ?>
+									<div class="manainfo-cst__description" lang="te"><?php echo nl2br( esc_html( $description_te ) ); ?></div>
+								<?php endif; ?>
+								<?php if ( '' !== $description_en ) : ?>
+									<div class="manainfo-cst__description" lang="en"><?php echo nl2br( esc_html( $description_en ) ); ?></div>
+								<?php endif; ?>
+							<?php elseif ( '' !== $legacy_content ) : ?>
+								<div class="manainfo-cst__description"><?php echo wp_kses_post( apply_filters( 'the_content', $legacy_content ) ); ?></div>
+							<?php elseif ( '' !== $legacy_excerpt ) : ?>
+								<div class="manainfo-cst__description"><?php echo esc_html( $legacy_excerpt ); ?></div>
 							<?php endif; ?>
 
 							<?php if ( '' !== $eligibility ) : ?>
@@ -484,6 +587,7 @@ final class MANAINFO_Citizen_Services_Toolkit {
 			.manainfo-cst__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
 			.manainfo-cst__card{padding:1rem;border:1px solid var(--mana-border);border-radius:.65rem;background:#fff}
 			.manainfo-cst__title{margin:0 0 .75rem;font-size:1.2rem}
+			.manainfo-cst__title [lang="te"],.manainfo-cst__title [lang="en"]{display:block}
 			.manainfo-cst__detail{margin:.8rem 0}
 			.manainfo-cst__detail p{margin:.25rem 0;line-height:1.6}
 			.manainfo-cst__detail ul{margin:.35rem 0;padding-inline-start:1.25rem}
