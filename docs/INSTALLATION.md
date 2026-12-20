@@ -55,9 +55,11 @@ Test first on a staging site, not on the live website.
 - [ ] Test with the active theme and other installed plugins.
 - [ ] Review accessibility, security, performance, and compatibility before production use.
 
-## Deployment note (2026-12-20)
+## Deployment and live test note (2026-12-20)
 
-Version 0.1.0 has been installed and activated on the live MANAINFO site. A signed-out homepage smoke check returned HTTP 200 after activation. This confirms the homepage remained reachable, but it does not replace end-to-end testing of service creation, shortcode rendering, theme compatibility, accessibility, or security. A staging environment was not available for this site when the initial activation was performed.
+Version 0.2.0 is installed and active on the live MANAINFO site. The public page https://manainfo.com/citizen-services/ returned HTTP 200 and rendered eight published service entries. A MeeSeva keyword search returned the matching entry, and a deliberately unmatched query returned the no-results state without an HTTP error. The existing Services & Information page now links to the directory.
+
+A staging environment was not available for this site, so these checks were performed on the live site. They verify page delivery and basic shortcode behavior, not a full browser/device matrix or independent security audit.
 
 ## Current limitations
 
@@ -66,4 +68,5 @@ Version 0.1.0 has been installed and activated on the live MANAINFO site. A sign
 - No user-facing application submission or document upload.
 - No automated verification of government rules, fees, or URLs.
 - No pagination controls in the initial shortcode.
-- No live MANAINFO website deployment has been performed by this repository publication.
+- No independent penetration test or full cross-browser/device test has been completed.
+- The initial directory contains broad portal-level records; service-specific rules and document lists still require official-source review before being expanded.
