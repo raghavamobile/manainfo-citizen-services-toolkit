@@ -2,6 +2,16 @@
 
 All notable project changes are documented here.
 
+## 0.5.0 - 2026-12-20
+
+- Add a hierarchical `mana_service_category` taxonomy for Citizen Services.
+- Add a public category dropdown and category labels on service cards.
+- Apply category filters through the WordPress taxonomy query and retain selected filters across pagination.
+- Add a real WordPress/MySQL integration test suite for taxonomy registration, language output, legacy fallback, multilingual search and category filtering.
+- Add Composer PHPUnit dependencies and a GitHub Actions WordPress integration job.
+
+
+
 ## 0.4.0 - 2026-12-20
 
 - Add separate Telugu and English service title fields.
