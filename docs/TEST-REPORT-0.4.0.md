@@ -1,11 +1,12 @@
 # Test Report — Version 0.4.0
 
-## Release candidate
+## Released and deployed
 
 - Repository: https://github.com/raghavamobile/manainfo-citizen-services-toolkit
-- Branch: feature/0.4.0-bilingual-content
-- Plugin target version: 0.4.0
-- Live website before rollout: https://manainfo.com
+- Merged pull request: https://github.com/raghavamobile/manainfo-citizen-services-toolkit/pull/4
+- Plugin version: 0.4.0
+- Live website: https://manainfo.com
+- Public directory: https://manainfo.com/citizen-services/
 
 ## Changes covered
 
@@ -29,21 +30,23 @@ The contract test suite verifies:
 - Public markup includes Telugu/English language tags and legacy fallback references.
 - Existing URL validation, date validation, pagination and shortcode contract checks.
 
-GitHub Actions runs PHP syntax lint and the contract suite on PHP 7.4 and PHP 8.3 for pushes and pull requests.
+GitHub Actions passed PHP syntax lint and the contract suite on PHP 7.4 and PHP 8.3 for both the feature-branch push and the pull-request run.
 
-## Rollout plan
+## Live deployment and test results
 
-Do not deploy to the live MANAINFO site until both PHP matrix jobs pass and the pull request is merged. Existing service entries must remain readable without any database migration.
+- Plugin version 0.4.0 installed and active on MANAINFO.
+- All eight published service records now have separate Telugu and English title metadata.
+- The directory returns HTTP 200 in `te`, `en` and `both` modes.
+- Telugu mode displays Telugu service titles; English mode displays English service titles; bilingual mode displays both.
+- A Telugu search term (`భూ`) finds the Bhu Bharati listing.
+- An English search term (`Bhu`) finds the same listing.
+- The directory still shows six service entries per page, with pagination across the two pages.
+- The public homepage remains available.
+- The Directory page shortcode was restored to `language="both"` after mode testing.
+- Temporary description values used for a live check were cleared after testing.
 
-After deployment, verify:
-- The existing directory returns HTTP 200.
-- `language="te"` uses a Telugu title when present and falls back for legacy records.
-- `language="en"` uses an English title when present and falls back for legacy records.
-- `language="both"` shows the populated language fields separately.
-- Search finds a term that exists only in a Telugu metadata field.
-- Search finds a term that exists only in an English metadata field.
-- Existing search, pagination, no-results behavior and the homepage remain functional.
+The four localized meta fields are available in the WordPress editor and REST API. The eight existing descriptions remain in their shared legacy content fields so that their detailed instructions and official links are preserved. Editors can add reviewed Telugu/English descriptions gradually.
 
 ## Limitations
 
-The contract tests use WordPress function stubs; they do not boot a complete WordPress installation. Full editor/browser testing, mobile-device testing, accessibility review and independent security review remain necessary. The initial implementation does not automatically translate content or backfill translations for old service records.
+The contract tests use WordPress function stubs; they do not boot a complete WordPress installation. Full editor/browser testing, mobile-device testing, accessibility review and independent security review remain necessary. The plugin does not automatically translate content. The eight initial records have bilingual titles, while description fields are available for gradual editor-reviewed translation. Existing shared descriptions are preserved as fallback.
