@@ -416,15 +416,15 @@ final class MANAINFO_Citizen_Services_Toolkit {
 
 		$services = new WP_Query( $query_args );
 
-		if ( '' !== $search ) {
-			remove_filter( 'posts_search', array( $this, 'filter_search_all_languages' ), 10 );
-		}
-
 		// Keep out-of-range page numbers from producing a misleading empty directory.
 		if ( $services->max_num_pages > 0 && $current_page > $services->max_num_pages ) {
-			$current_page      = $services->max_num_pages;
+			$current_page       = $services->max_num_pages;
 			$query_args['paged'] = $current_page;
-			$services          = new WP_Query( $query_args );
+			$services            = new WP_Query( $query_args );
+		}
+
+		if ( '' !== $search ) {
+			remove_filter( 'posts_search', array( $this, 'filter_search_all_languages' ), 10 );
 		}
 
 		ob_start();
