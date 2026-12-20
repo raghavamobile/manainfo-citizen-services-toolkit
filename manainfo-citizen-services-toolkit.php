@@ -1,0 +1,386 @@
+<?php
+/**
+ * Plugin Name: MANAINFO Citizen Services Toolkit
+ * Plugin URI: https://manainfo.com/
+ * Description: Publish bilingual citizen-service information using a service content type and the [manainfo_services] shortcode.
+ * Version: 0.1.0
+ * Requires at least: 6.4
+ * Requires PHP: 7.4
+ * Author: MANAINFO
+ * License: GPL-3.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
+ * Text Domain: manainfo-citizen-services-toolkit
+ *
+ * Copyright (C) 2026 MANAINFO contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Core plugin class.
+ */
+final class MANAINFO_Citizen_Services_Toolkit {
+	const VERSION   = '0.1.0';
+	const POST_TYPE = 'mana_service';
+	const NONCE_KEY = 'manainfo_service_meta_nonce';
+
+	/**
+	 * Register hooks.
+	 */
+	public function __construct() {
+		add_action( 'init', array( $this, 'register_service_post_type' ) );
+		add_action( 'add_meta_boxes', array( $this, 'add_service_meta_box' ) );
+		add_action( 'save_post_' . self::POST_TYPE, array( $this, 'save_service_meta' ) );
+		add_shortcode( 'manainfo_services', array( $this, 'render_services_shortcode' ) );
+	}
+
+	/**
+	 * Register the dashboard-managed service content type.
+	 */
+	public function register_service_post_type() {
+		$labels = array(
+			'name'               => __( 'Citizen Services', 'manainfo-citizen-services-toolkit' ),
+			'singular_name'      => __( 'Citizen Service', 'manainfo-citizen-services-toolkit' ),
+			'add_new'            => __( 'Add New', 'manainfo-citizen-services-toolkit' ),
+			'add_new_item'       => __( 'Add New Service', 'manainfo-citizen-services-toolkit' ),
+			'edit_item'          => __( 'Edit Service', 'manainfo-citizen-services-toolkit' ),
+			'new_item'           => __( 'New Service', 'manainfo-citizen-services-toolkit' ),
+			'view_item'          => __( 'View Service', 'manainfo-citizen-services-toolkit' ),
+			'search_items'       => __( 'Search Services', 'manainfo-citizen-services-toolkit' ),
+			'not_found'          => __( 'No services found.', 'manainfo-citizen-services-toolkit' ),
+			'not_found_in_trash' => __( 'No services found in Trash.', 'manainfo-citizen-services-toolkit' ),
+			'menu_name'          => __( 'Citizen Services', 'manainfo-citizen-services-toolkit' ),
+		);
+
+		register_post_type(
+			self::POST_TYPE,
+			array(
+				'labels'              => $labels,
+				'public'              => false,
+				'publicly_queryable'  => false,
+				'exclude_from_search' => true,
+				'show_ui'             => true,
+				'show_in_menu'        => true,
+				'show_in_rest'        => false,
+				'menu_icon'           => 'dashicons-list-view',
+				'supports'            => array( 'title', 'editor', 'excerpt' ),
+				'capability_type'     => 'post',
+				'map_meta_cap'        => true,
+			)
+		);
+	}
+
+	/**
+	 * Add the service details editor panel.
+	 */
+	public function add_service_meta_box() {
+		add_meta_box(
+			'manainfo-service-details',
+			__( 'Service Details / సేవా వివరాలు', 'manainfo-citizen-services-toolkit' ),
+			array( $this, 'render_service_meta_box' ),
+			self::POST_TYPE,
+			'normal',
+			'default'
+		);
+	}
+
+	/**
+	 * Render metadata fields in the dashboard.
+	 *
+	 * @param WP_Post $post Current post.
+	 */
+	public function render_service_meta_box( $post ) {
+		wp_nonce_field( 'manainfo_save_service_meta', self::NONCE_KEY );
+
+		$fields = array(
+			'_mana_eligibility' => array(
+				'label' => __( 'Eligibility / అర్హత', 'manainfo-citizen-services-toolkit' ),
+				'type'  => 'textarea',
+			),
+			'_mana_documents'   => array(
+				'label' => __( 'Required documents (one per line) / అవసరమైన పత్రాలు (ఒక్కో లైన్‌లో ఒకటి)', 'manainfo-citizen-services-toolkit' ),
+				'type'  => 'textarea',
+			),
+			'_mana_fee'         => array(
+				'label' => __( 'Fee information / ఫీజు వివరాలు', 'manainfo-citizen-services-toolkit' ),
+				'type'  => 'text',
+			),
+			'_mana_official_url' => array(
+				'label' => __( 'Official application URL / అధికారిక దరఖాస్తు లింక్', 'manainfo-citizen-services-toolkit' ),
+				'type'  => 'url',
+			),
+			'_mana_reviewed_on' => array(
+				'label' => __( 'Last verified date (YYYY-MM-DD) / చివరిగా ధృవీకరించిన తేదీ', 'manainfo-citizen-services-toolkit' ),
+				'type'  => 'text',
+			),
+		);
+
+		echo '<table class="form-table" role="presentation"><tbody>';
+		foreach ( $fields as $key => $field ) {
+			$value = get_post_meta( $post->ID, $key, true );
+			echo '<tr><th scope="row"><label for="' . esc_attr( $key ) . '">' . esc_html( $field['label'] ) . '</label></th><td>';
+			if ( 'textarea' === $field['type'] ) {
+				echo '<textarea class="large-text" rows="4" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '">' . esc_textarea( $value ) . '</textarea>';
+			} else {
+				echo '<input class="regular-text" type="' . esc_attr( $field['type'] ) . '" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '">';
+			}
+			echo '</td></tr>';
+		}
+		echo '</tbody></table>';
+		echo '<p class="description">' . esc_html__( 'Enter service information in Telugu and/or English. Always add a reliable official source and review date.', 'manainfo-citizen-services-toolkit' ) . '</p>';
+	}
+
+	/**
+	 * Save service metadata securely.
+	 *
+	 * @param int $post_id Current post ID.
+	 */
+	public function save_service_meta( $post_id ) {
+		if ( ! isset( $_POST[ self::NONCE_KEY ] ) ) {
+			return;
+		}
+
+		$nonce = sanitize_text_field( wp_unslash( $_POST[ self::NONCE_KEY ] ) );
+		if ( ! wp_verify_nonce( $nonce, 'manainfo_save_service_meta' ) ) {
+			return;
+		}
+
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
+		$text_fields = array(
+			'_mana_eligibility',
+			'_mana_documents',
+		);
+
+		foreach ( $text_fields as $key ) {
+			$value = isset( $_POST[ $key ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) : '';
+			if ( '' === $value ) {
+				delete_post_meta( $post_id, $key );
+			} else {
+				update_post_meta( $post_id, $key, $value );
+			}
+		}
+
+		$single_line_fields = array( '_mana_fee', '_mana_reviewed_on' );
+		foreach ( $single_line_fields as $key ) {
+			$value = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+			if ( '' === $value ) {
+				delete_post_meta( $post_id, $key );
+			} else {
+				update_post_meta( $post_id, $key, $value );
+			}
+		}
+
+		$url = isset( $_POST['_mana_official_url'] ) ? esc_url_raw( wp_unslash( $_POST['_mana_official_url'] ), array( 'http', 'https' ) ) : '';
+		if ( '' === $url ) {
+			delete_post_meta( $post_id, '_mana_official_url' );
+		} else {
+			update_post_meta( $post_id, '_mana_official_url', $url );
+		}
+	}
+
+	/**
+	 * Return bilingual labels for the requested display language.
+	 *
+	 * @param string $english English label.
+	 * @param string $telugu Telugu label.
+	 * @param string $language Display language.
+	 * @return string
+	 */
+	private function get_label( $english, $telugu, $language ) {
+		if ( 'te' === $language ) {
+			return $telugu;
+		}
+		if ( 'en' === $language ) {
+			return $english;
+		}
+		return $telugu . ' / ' . $english;
+	}
+
+	/**
+	 * Display the published service directory.
+	 *
+	 * Usage: [manainfo_services per_page="12" language="both"]
+	 *
+	 * @param array $atts Shortcode attributes.
+	 * @return string
+	 */
+	public function render_services_shortcode( $atts ) {
+		$atts = shortcode_atts(
+			array(
+				'per_page' => 12,
+				'language' => 'both',
+			),
+			$atts,
+			'manainfo_services'
+		);
+
+		$language = sanitize_key( $atts['language'] );
+		if ( ! in_array( $language, array( 'te', 'en', 'both' ), true ) ) {
+			$language = 'both';
+		}
+
+		$per_page = absint( $atts['per_page'] );
+		$per_page = max( 1, min( 50, $per_page ) );
+
+		$search = isset( $_GET['mana_service_search'] )
+			? sanitize_text_field( wp_unslash( $_GET['mana_service_search'] ) )
+			: '';
+
+		$query_args = array(
+			'post_type'           => self::POST_TYPE,
+			'post_status'         => 'publish',
+			'posts_per_page'      => $per_page,
+			'orderby'             => 'title',
+			'order'               => 'ASC',
+			'ignore_sticky_posts' => true,
+			'no_found_rows'       => true,
+		);
+
+		if ( '' !== $search ) {
+			$query_args['s'] = $search;
+		}
+
+		$services = new WP_Query( $query_args );
+
+		ob_start();
+		$this->enqueue_frontend_styles();
+		?>
+		<section class="manainfo-cst" aria-label="<?php echo esc_attr( $this->get_label( 'Citizen services', 'పౌర సేవలు', $language ) ); ?>">
+			<?php if ( '0' !== (string) $atts['show_search'] && 'no' !== strtolower( (string) $atts['show_search'] ) ) : ?>
+				<form class="manainfo-cst__search" method="get" action="<?php echo esc_url( get_permalink() ); ?>">
+					<label class="screen-reader-text" for="mana-service-search"><?php echo esc_html( $this->get_label( 'Search services', 'సేవలను వెతకండి', $language ) ); ?></label>
+					<input id="mana-service-search" type="search" name="mana_service_search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php echo esc_attr( $this->get_label( 'Search services…', 'సేవలను వెతకండి…', $language ) ); ?>">
+					<button type="submit"><?php echo esc_html( $this->get_label( 'Search', 'వెతకండి', $language ) ); ?></button>
+					<?php if ( '' !== $search ) : ?>
+						<a class="manainfo-cst__clear" href="<?php echo esc_url( remove_query_arg( 'mana_service_search' ) ); ?>"><?php echo esc_html( $this->get_label( 'Clear', 'తొలగించు', $language ) ); ?></a>
+					<?php endif; ?>
+				</form>
+			<?php endif; ?>
+
+			<?php if ( $services->have_posts() ) : ?>
+				<div class="manainfo-cst__grid">
+					<?php
+					while ( $services->have_posts() ) :
+						$services->the_post();
+						$post_id    = get_the_ID();
+						$eligibility = get_post_meta( $post_id, '_mana_eligibility', true );
+						$documents   = get_post_meta( $post_id, '_mana_documents', true );
+						$fee          = get_post_meta( $post_id, '_mana_fee', true );
+						$official_url = get_post_meta( $post_id, '_mana_official_url', true );
+						$reviewed_on  = get_post_meta( $post_id, '_mana_reviewed_on', true );
+						?>
+						<article class="manainfo-cst__card">
+							<h2 class="manainfo-cst__title"><?php echo esc_html( get_the_title() ); ?></h2>
+							<?php if ( get_the_content() ) : ?>
+								<div class="manainfo-cst__description"><?php echo wp_kses_post( apply_filters( 'the_content', get_the_content() ) ); ?></div>
+							<?php elseif ( has_excerpt() ) : ?>
+								<div class="manainfo-cst__description"><?php echo esc_html( get_the_excerpt() ); ?></div>
+							<?php endif; ?>
+
+							<?php if ( '' !== $eligibility ) : ?>
+								<div class="manainfo-cst__detail">
+									<strong><?php echo esc_html( $this->get_label( 'Eligibility', 'అర్హత', $language ) ); ?></strong>
+									<p><?php echo nl2br( esc_html( $eligibility ) ); ?></p>
+								</div>
+							<?php endif; ?>
+
+							<?php if ( '' !== $documents ) : ?>
+								<div class="manainfo-cst__detail">
+									<strong><?php echo esc_html( $this->get_label( 'Required documents', 'అవసరమైన పత్రాలు', $language ) ); ?></strong>
+									<ul>
+										<?php
+										$document_items = preg_split( '/\r\n|\r|\n/', $documents );
+										foreach ( $document_items as $document_item ) :
+											$document_item = trim( $document_item );
+											if ( '' === $document_item ) {
+												continue;
+											}
+											?>
+											<li><?php echo esc_html( $document_item ); ?></li>
+										<?php endforeach; ?>
+									</ul>
+								</div>
+							<?php endif; ?>
+
+							<?php if ( '' !== $fee ) : ?>
+								<div class="manainfo-cst__detail">
+									<strong><?php echo esc_html( $this->get_label( 'Fee information', 'ఫీజు వివరాలు', $language ) ); ?></strong>
+									<p><?php echo esc_html( $fee ); ?></p>
+								</div>
+							<?php endif; ?>
+
+							<?php if ( '' !== $reviewed_on ) : ?>
+								<p class="manainfo-cst__reviewed"><strong><?php echo esc_html( $this->get_label( 'Last verified', 'చివరిగా ధృవీకరించిన తేదీ', $language ) ); ?>:</strong> <?php echo esc_html( $reviewed_on ); ?></p>
+							<?php endif; ?>
+
+							<?php if ( '' !== $official_url ) : ?>
+								<p class="manainfo-cst__action">
+									<a href="<?php echo esc_url( $official_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $this->get_label( 'Open official website', 'అధికారిక వెబ్‌సైట్ తెరవండి', $language ) ); ?></a>
+								</p>
+							<?php endif; ?>
+						</article>
+					<?php endwhile; ?>
+				</div>
+			<?php else : ?>
+				<p class="manainfo-cst__empty"><?php echo esc_html( $this->get_label( 'No services found.', 'సేవలు ఏవీ కనబడలేదు.', $language ) ); ?></p>
+			<?php endif; ?>
+			<p class="manainfo-cst__notice"><?php echo esc_html( $this->get_label( 'Information is for general guidance. Confirm current details with the relevant official department.', 'ఈ సమాచారం సాధారణ అవగాహన కోసం మాత్రమే. తాజా వివరాలను సంబంధిత అధికారిక శాఖ వద్ద నిర్ధారించుకోండి.', $language ) ); ?></p>
+		</section>
+		<?php
+		wp_reset_postdata();
+		return ob_get_clean();
+	}
+
+	/**
+	 * Add lightweight responsive styles only when the shortcode is rendered.
+	 */
+	private function enqueue_frontend_styles() {
+		$handle = 'manainfo-cst-inline';
+		if ( ! wp_style_is( $handle, 'registered' ) ) {
+			wp_register_style( $handle, false, array(), self::VERSION );
+		}
+		wp_enqueue_style( $handle );
+
+		$css = '
+			.manainfo-cst{--mana-border:#d9e1e8;--mana-ink:#1f2937;--mana-muted:#5b6573;color:var(--mana-ink);margin:1.5rem 0}
+			.manainfo-cst__search{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
+			.manainfo-cst__search input{flex:1 1 14rem;min-width:0;padding:.7rem;border:1px solid var(--mana-border);border-radius:.4rem}
+			.manainfo-cst__search button,.manainfo-cst__action a{display:inline-block;padding:.65rem 1rem;border:1px solid #1d4ed8;border-radius:.4rem;background:#1d4ed8;color:#fff;text-decoration:none}
+			.manainfo-cst__clear{align-self:center}
+			.manainfo-cst__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
+			.manainfo-cst__card{padding:1rem;border:1px solid var(--mana-border);border-radius:.65rem;background:#fff}
+			.manainfo-cst__title{margin:0 0 .75rem;font-size:1.2rem}
+			.manainfo-cst__detail{margin:.8rem 0}
+			.manainfo-cst__detail p{margin:.25rem 0;line-height:1.6}
+			.manainfo-cst__detail ul{margin:.35rem 0;padding-inline-start:1.25rem}
+			.manainfo-cst__reviewed,.manainfo-cst__notice{color:var(--mana-muted);font-size:.9rem}
+			.manainfo-cst__notice{margin-top:1rem;padding:.75rem;border-inline-start:3px solid #94a3b8;background:#f8fafc}
+			.manainfo-cst__action{margin:.9rem 0 0}
+			.manainfo-cst__empty{padding:1rem;border:1px dashed var(--mana-border)}
+			@media(prefers-reduced-motion:no-preference){.manainfo-cst__action a{transition:background-color .15s ease}}
+			.manainfo-cst__action a:hover,.manainfo-cst__action a:focus{background:#1e40af;color:#fff}
+		';
+		wp_add_inline_style( $handle, $css );
+	}
+}
+
+new MANAINFO_Citizen_Services_Toolkit();
