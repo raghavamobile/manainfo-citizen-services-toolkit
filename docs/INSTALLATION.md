@@ -2,7 +2,7 @@
 
 ## Requirements
 
-The plugin header currently declares WordPress 6.4+ and PHP 7.4+. Version 0.2.0 also registers service metadata for authenticated WordPress REST editing. These are the project's initial compatibility targets, not a claim that the plugin has been tested across every supported version.
+The plugin header currently declares WordPress 6.4+ and PHP 7.4+. Version 0.3.0 includes accessible pagination, stricter field sanitization and authenticated REST metadata permissions. These are the project's initial compatibility targets, not a claim that the plugin has been tested across every supported version.
 
 ## Install from source
 
@@ -35,9 +35,21 @@ Create or edit a WordPress page and add one of these shortcodes:
 [manainfo_services per_page="20"]
 [manainfo_services per_page="20" language="te"]
 [manainfo_services per_page="20" language="en"]
+[manainfo_services per_page="10" show_search="no"]
 ```
 
-The `language` attribute controls interface labels. It does not translate the service title or body. Editors must write and maintain bilingual service content themselves.
+The `language` attribute controls interface labels. It does not translate the service title or body. Editors must write and maintain bilingual service content themselves. The `per_page` attribute is limited to 1–50. `show_search="no"` hides the search form. The directory uses previous/next pagination when more results are available.
+
+## Automated checks
+
+Run the local contract tests with:
+
+```bash
+php -l manainfo-citizen-services-toolkit.php
+php tests/contract-tests.php
+```
+
+GitHub Actions runs both checks on PHP 7.4 and PHP 8.3 for pushes and pull requests.
 
 ## Manual test checklist
 
