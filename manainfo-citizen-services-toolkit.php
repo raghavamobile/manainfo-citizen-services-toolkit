@@ -100,7 +100,7 @@ final class MANAINFO_Citizen_Services_Toolkit {
 					'single'            => true,
 					'show_in_rest'      => true,
 					'sanitize_callback' => $sanitize_callback,
-					'auth_callback'     => function ( $allowed, $meta_key, $object_id ) {
+					'auth_callback'     => function ( $allowed, $meta_key, $object_id, $user_id, $cap, $caps ) {
 						return current_user_can( 'edit_post', $object_id );
 					},
 				)
@@ -348,6 +348,13 @@ final class MANAINFO_Citizen_Services_Toolkit {
 		}
 
 		$services = new WP_Query( $query_args );
+
+		// Keep out-of-range page numbers from producing a misleading empty directory.
+		if ( $services->max_num_pages > 0 && $current_page > $services->max_num_pages ) {
+			$current_page      = $services->max_num_pages;
+			$query_args['paged'] = $current_page;
+			$services          = new WP_Query( $query_args );
+		}
 
 		ob_start();
 		$this->enqueue_frontend_styles();
