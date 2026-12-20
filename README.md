@@ -5,14 +5,15 @@ An open-source WordPress toolkit for publishing practical citizen-service inform
 **Website:** https://manainfo.com  
 **Repository:** https://github.com/raghavamobile/manainfo-citizen-services-toolkit
 
-## Status: early alpha (0.1.0)
+## Status: early alpha (0.2.0)
 
-The repository includes an initial WordPress plugin source file and project documentation. Version 0.1.0 has been installed and activated on the live MANAINFO WordPress site. An initial homepage smoke check returned HTTP 200 after activation. The service-entry workflow and shortcode output still need end-to-end testing with verified service content; this is an early alpha, not a stable production release.
+The repository includes an initial WordPress plugin source file and project documentation. Version 0.2.0 is prepared for installation on the live MANAINFO WordPress site. An initial homepage smoke check returned HTTP 200 after activation. The service-entry workflow and shortcode output still need end-to-end testing with verified service content; this is an early alpha, not a stable production release.
 
 ## Current functionality
 
 - Adds a **Citizen Services** content type in the WordPress dashboard.
 - Stores eligibility, required documents, fee information, official application URL, and last-verified date for each service.
+- Exposes the service content type and registered service metadata through authenticated WordPress REST endpoints for authorized editors.
 - Provides the `[manainfo_services]` shortcode to display published service entries.
 - Shows bilingual Telugu/English interface labels.
 - Includes a basic keyword search and responsive card layout.
