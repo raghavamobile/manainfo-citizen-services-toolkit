@@ -280,8 +280,8 @@ mana_test_assert(
 );
 
 mana_test_assert(
-	false !== strpos( $source, "'tax_query' = " )
-		|| false !== strpos( $source, "'tax_query' =" ),
+	false !== strpos( $source, "\$query_args['tax_query'] = array(" )
+		&& false !== strpos( $source, "'mana_service_category'" ),
 	'Shortcode query supports taxonomy filtering'
 );
 
