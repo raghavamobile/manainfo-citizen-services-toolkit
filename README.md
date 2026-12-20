@@ -5,9 +5,9 @@ An open-source WordPress toolkit for publishing practical citizen-service inform
 **Website:** https://manainfo.com  
 **Repository:** https://github.com/raghavamobile/manainfo-citizen-services-toolkit
 
-## Status: early alpha (0.4.0)
+## Status: early alpha (0.5.0)
 
-Version 0.3.0 added accessible shortcode pagination, stronger metadata validation and PHP compatibility tests. Version 0.4.0 is merged into `main` and installed and active on the live MANAINFO site. All eight initial service entries now have separate Telugu and English titles. The directory was checked in Telugu, English and bilingual modes; search finds records using Telugu and English title text. Existing shared descriptions remain as fallback until editors add reviewed language-specific descriptions.
+Version 0.5.0 adds bilingual service descriptions, a hierarchical Service Categories taxonomy, public category filters and a real WordPress/MySQL integration test suite. This branch must pass PHP compatibility, contract and WordPress integration tests before merge and live deployment.
 
 ## Live directory
 
@@ -16,7 +16,10 @@ Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-ser
 ## Current functionality
 
 - Adds a **Citizen Services** content type in the WordPress dashboard.
-- Adds separate Telugu and English title and description fields for every service. The initial eight live service entries have bilingual titles; descriptions can be translated gradually by editors.
+- Adds separate Telugu and English title and description fields for every service.
+- Adds hierarchical Service Categories to organize services such as land/property, certificates, education, municipal services, taxation and citizen portals.
+- Adds a public category dropdown, category labels on service cards, and category-aware pagination.
+- Includes WordPress integration tests for rendering, fallback, multilingual search and category filtering.
 - Keeps existing service records working by falling back to the shared WordPress title/content when translated fields are empty.
 - Searches legacy content and both language-specific titles and descriptions.
 - Stores eligibility, required documents, fee information, official application URL, and last-verified date for each service.
@@ -27,6 +30,7 @@ Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-ser
 - Validates review dates and restricts official source URLs to HTTP/HTTPS.
 - Uses per-service edit permissions for registered REST metadata.
 - Runs PHP syntax and plugin contract checks on PHP 7.4 and 8.3.
+- Runs real WordPress integration tests against a temporary MySQL-backed WordPress test site on PHP 8.3.
 - Escapes displayed values and checks permissions/nonces when saving service metadata.
 
 The service text itself must be entered and maintained by the site editor. The plugin does not automatically translate content or verify government rules and links. Editors should review both language versions against the same current official source.
@@ -40,7 +44,7 @@ The service text itself must be entered and maintained by the site editor. The p
 5. Add a title and description, complete the service details panel, then publish.
 6. Add `[manainfo_services]` to a WordPress page to display published service entries.
 
-See [docs/INSTALLATION.md](docs/INSTALLATION.md) for setup guidance, [docs/TEST-REPORT.md](docs/TEST-REPORT.md) for the 0.3.0 live deployment checks, [docs/TEST-REPORT-0.4.0.md](docs/TEST-REPORT-0.4.0.md) for the bilingual feature test plan, and [SECURITY.md](SECURITY.md) for vulnerability reporting. Automated checks are in [tests/contract-tests.php](tests/contract-tests.php). The WordPress plugin directory metadata is in [readme.txt](readme.txt).
+See [docs/INSTALLATION.md](docs/INSTALLATION.md) for setup, [docs/CONTENT-MODEL.md](docs/CONTENT-MODEL.md) for service fields and categories, [docs/TEST-REPORT-0.5.0.md](docs/TEST-REPORT-0.5.0.md) for validation, and [SECURITY.md](SECURITY.md) for vulnerability reporting. Tests are in `tests/contract-tests.php` and `tests/integration/`. The WordPress plugin directory metadata is in [readme.txt](readme.txt).
 
 ## Example shortcode
 
@@ -50,6 +54,9 @@ See [docs/INSTALLATION.md](docs/INSTALLATION.md) for setup guidance, [docs/TEST-
 [manainfo_services per_page="20" language="en"]
 [manainfo_services per_page="10" show_search="no"]
 [manainfo_services per_page="10" language="te"]
+[manainfo_services per_page="12" language="both"]
+
+The public search form includes a category filter. Category selection is preserved when navigating between result pages.
 ```
 
 ## Project principles
