@@ -227,7 +227,7 @@ final class MANAINFO_Citizen_Services_Toolkit {
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
-		echo '<p class="description">' . esc_html__( 'Enter service information in Telugu and/or English. Always add a reliable official source and review date.', 'manainfo-citizen-services-toolkit' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Enter Telugu and English titles and descriptions separately. If a language field is empty, the directory falls back to the legacy shared title or content.', 'manainfo-citizen-services-toolkit' ) . '</p>';
 	}
 
 	/**
@@ -587,6 +587,7 @@ final class MANAINFO_Citizen_Services_Toolkit {
 			.manainfo-cst__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
 			.manainfo-cst__card{padding:1rem;border:1px solid var(--mana-border);border-radius:.65rem;background:#fff}
 			.manainfo-cst__title{margin:0 0 .75rem;font-size:1.2rem}
+			.manainfo-cst__title [lang="te"],.manainfo-cst__title [lang="en"]{display:block}
 			.manainfo-cst__detail{margin:.8rem 0}
 			.manainfo-cst__detail p{margin:.25rem 0;line-height:1.6}
 			.manainfo-cst__detail ul{margin:.35rem 0;padding-inline-start:1.25rem}
