@@ -13,6 +13,8 @@ All notable project changes are documented here.
 - Require permission to edit the specific service record when writing registered REST metadata.
 - Enable WordPress custom-fields support so registered service metadata is available through the REST API.
 - Add automated contract tests and PHP compatibility checks for PHP 7.4 and 8.3.
+- Merge PR #1 after both PHP CI jobs passed.
+- Install and activate version 0.3.0 on the live MANAINFO site; verify pagination, preserved search, no-results behavior and HTTP 200 responses.
 
 
 
