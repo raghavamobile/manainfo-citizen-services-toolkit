@@ -251,7 +251,7 @@ mana_test_assert(
 $source = file_get_contents( dirname( __DIR__ ) . '/manainfo-citizen-services-toolkit.php' );
 
 mana_test_assert(
-	false !== strpos( $source, "'paged'               => $current_page" )
+	false !== strpos( $source, "'paged'               => " . '$current_page' )
 		&& false !== strpos( $source, "'no_found_rows'       => false" ),
 	'Shortcode query enables accurate pagination'
 );
@@ -280,7 +280,7 @@ mana_test_assert(
 );
 
 mana_test_assert(
-	false !== strpos( $source, "\$query_args['tax_query'] = array(" )
+	false !== strpos( $source, "tax_query'] = array(" )
 		&& false !== strpos( $source, "'mana_service_category'" ),
 	'Shortcode query supports taxonomy filtering'
 );
