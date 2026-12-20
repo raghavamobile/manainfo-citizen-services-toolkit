@@ -1,200 +1,253 @@
 package com.manainfo.app
 
-import android.content.Intent
-import android.net.Uri
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.webkit.CookieManager
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.delay
-import org.json.JSONArray
-import java.net.HttpURLConnection
-import java.net.URL
+import androidx.compose.ui.viewinterop.AndroidView
 
-private const val SITE = "https://manainfo.com"
-private data class Article(val title: String, val excerpt: String, val url: String, val date: String)
+private const val HOME_URL = "https://manainfo.com/"
 
-private suspend fun loadArticles(search: String = ""): List<Article> = withContext(Dispatchers.IO) {
-    val endpoint = "$SITE/wp-json/wp/v2/posts?per_page=12&_fields=title,excerpt,link,date" +
-        if (search.isNotBlank()) "&search=" + Uri.encode(search) else ""
-    val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
-        requestMethod = "GET"
-        connectTimeout = 12000
-        readTimeout = 12000
-        setRequestProperty("Accept", "application/json")
-    }
-    try {
-        val body = connection.inputStream.bufferedReader().use { it.readText() }
-        val json = JSONArray(body)
-        (0 until json.length()).map { i ->
-            val item = json.getJSONObject(i)
-            Article(
-                title = item.optJSONObject("title")?.optString("rendered").orEmpty().stripHtml(),
-                excerpt = item.optJSONObject("excerpt")?.optString("rendered").orEmpty().stripHtml(),
-                url = item.optString("link", SITE),
-                date = item.optString("date").take(10)
-            )
-        }
-    } finally { connection.disconnect() }
-}
+private data class AppCategory(val te: String, val en: String, val url: String)
 
-private fun String.stripHtml(): String = replace(Regex("<[^>]*>"), " ")
-    .replace("&nbsp;", " ").replace("&amp;", "&").replace("&#8217;", "’")
-    .replace(Regex("\\s+"), " ").trim()
+private val appCategories = listOf(
+    AppCategory("హోమ్", "Home", HOME_URL),
+    AppCategory("పౌర సేవలు", "Citizen Services", "https://manainfo.com/citizen-services/"),
+    AppCategory("ప్రభుత్వ పథకాలు", "Government Schemes", "https://manainfo.com/government-schemes/"),
+    AppCategory("భూమి & ఆస్తి", "Land & Property", "https://manainfo.com/land-property-services/"),
+    AppCategory("ఫైనాన్స్", "Finance", "https://manainfo.com/financial-services/"),
+    AppCategory("ఆదాయపు పన్ను & GST", "Income Tax & GST", "https://manainfo.com/income-tax-gst/"),
+    AppCategory("పశుసంవర్ధక", "Livestock", "https://manainfo.com/livestock-farming/"),
+    AppCategory("టెక్నాలజీ", "Technology", "https://manainfo.com/technology-digital-services/"),
+    AppCategory("స్టడీ మెటీరియల్", "Study Materials", "https://manainfo.com/study-materials/"),
+    AppCategory("అప్లికేషన్ ఫారాలు", "Application Forms", "https://manainfo.com/application-forms/")
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { ManaInfoHome() } }
+        setContent { MaterialTheme { ManaInfoApp() } }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun ManaInfoHome() {
-    val context = LocalContext.current
+private fun ManaInfoApp() {
     var telugu by remember { mutableStateOf(true) }
-    var search by remember { mutableStateOf("") }
-    var articles by remember { mutableStateOf<List<Article>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf(false) }
-    var refreshKey by remember { mutableIntStateOf(0) }
-    val categories = listOf(
-        Triple("పౌర సేవలు", "Citizen Services", "$SITE/citizen-services/"),
-        Triple("ప్రభుత్వ పథకాలు", "Government Schemes", "$SITE/government-schemes/"),
-        Triple("భూమి & ఆస్తి", "Land & Property", "$SITE/land-property-services/"),
-        Triple("ఫైనాన్స్ & బ్యాంకింగ్", "Finance & Banking", "$SITE/financial-services/"),
-        Triple("ఆదాయపు పన్ను & GST", "Income Tax & GST", "$SITE/income-tax-gst/"),
-        Triple("పశుసంవర్ధక & వ్యవసాయం", "Livestock & Farming", "$SITE/livestock-farming/"),
-        Triple("టెక్నాలజీ", "Technology", "$SITE/technology-digital-services/"),
-        Triple("స్టడీ మెటీరియల్", "Study Materials", "$SITE/study-materials/")
-    )
-    LaunchedEffect(search, refreshKey) {
-        delay(350)
-        loading = true
-        error = false
-        try { articles = loadArticles(search) } catch (_: Exception) { error = true }
-        loading = false
+    var currentUrl by remember { mutableStateOf(HOME_URL) }
+    var pageTitle by remember { mutableStateOf("MANAINFO") }
+    var progress by remember { mutableIntStateOf(0) }
+    var searchText by remember { mutableStateOf("") }
+    var webView by remember { mutableStateOf<WebView?>(null) }
+    var canGoBack by remember { mutableStateOf(false) }
+    var canGoForward by remember { mutableStateOf(false) }
+
+    fun refreshNavigationState(view: WebView?) {
+        canGoBack = view?.canGoBack() == true
+        canGoForward = view?.canGoForward() == true
     }
+
+    fun openInApp(url: String) {
+        if (url.startsWith("https://") || url.startsWith("http://")) {
+            currentUrl = url
+            webView?.loadUrl(url)
+        }
+    }
+
+    BackHandler(enabled = canGoBack) {
+        webView?.goBack()
+        refreshNavigationState(webView)
+    }
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Column {
-                    Text("MANAINFO", fontWeight = FontWeight.ExtraBold)
-                    Text(if (telugu) "తెలంగాణ సేవలు & ప్రాక్టికల్ గైడ్స్" else "Telangana Services & Practical Guides",
-                        style = MaterialTheme.typography.labelSmall)
-                } },
-                actions = {
-                    TextButton(onClick = { telugu = !telugu }) {
-                        Text(if (telugu) "తెలుగు | EN" else "EN | తెలుగు")
+            Column {
+                TopAppBar(
+                    title = {
+                        Column {
+                            Text("MANAINFO", fontWeight = FontWeight.ExtraBold)
+                            Text(
+                                pageTitle.take(42),
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1
+                            )
+                        }
+                    },
+                    actions = {
+                        TextButton(onClick = { telugu = !telugu }) {
+                            Text(if (telugu) "తెలుగు" else "EN")
+                        }
+                    }
+                )
+                if (progress in 1..99) {
+                    LinearProgressIndicator(
+                        progress = { progress / 100f },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = {
+                        webView?.goBack()
+                        refreshNavigationState(webView)
+                    }, enabled = canGoBack) { Icon(Icons.Default.ArrowBack, "Back") }
+                    IconButton(onClick = {
+                        webView?.goForward()
+                        refreshNavigationState(webView)
+                    }, enabled = canGoForward) { Icon(Icons.Default.ArrowForward, "Forward") }
+                    IconButton(onClick = { openInApp(HOME_URL) }) {
+                        Icon(Icons.Default.Home, "Home")
+                    }
+                    IconButton(onClick = { webView?.reload() }) {
+                        Icon(Icons.Default.Refresh, "Refresh")
                     }
                 }
-            )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = searchText,
+                        onValueChange = { searchText = it },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        placeholder = {
+                            Text(if (telugu) "MANAINFOలో వెతకండి..." else "Search MANAINFO...")
+                        },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = {
+                            if (searchText.isNotBlank()) {
+                                openInApp("https://manainfo.com/?s=" + java.net.URLEncoder.encode(searchText, "UTF-8"))
+                            }
+                        })
+                    )
+                    IconButton(onClick = {
+                        if (searchText.isNotBlank()) {
+                            openInApp("https://manainfo.com/?s=" + java.net.URLEncoder.encode(searchText, "UTF-8"))
+                        }
+                    }) { Icon(Icons.Default.Search, "Search") }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    appCategories.forEach { category ->
+                        AssistChip(
+                            onClick = { openInApp(category.url) },
+                            label = { Text(if (telugu) category.te else category.en) }
+                        )
+                    }
+                }
+            }
+        },
+        bottomBar = {
+            Surface(shadowElevation = 4.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        if (telugu) "MANAINFO స్వతంత్ర సమాచార వేదిక" else "MANAINFO Independent Information Portal",
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    TextButton(onClick = { openInApp("https://manainfo.com/privacy-policy/") }) {
+                        Text(if (telugu) "గోప్యత" else "Privacy")
+                    }
+                }
+            }
         }
     ) { padding ->
-        LazyColumn(
+        AndroidView(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            item {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                    shape = RoundedCornerShape(22.dp)) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(if (telugu) "మీకు అవసరమైన సమాచారం ఒక్కచోటే" else "Useful information, all in one place",
-                            style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text(if (telugu) "MeeSeva, Bhu Bharati, ప్రభుత్వ పథకాలు, పన్నులు, భూమి పత్రాలు మరియు మరిన్ని."
-                            else "MeeSeva, Bhu Bharati, government schemes, taxation, land documents and more.")
-                        Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SITE))) }) {
-                            Text(if (telugu) "వెబ్‌సైట్ తెరవండి" else "Visit Website")
-                            Spacer(Modifier.width(6.dp)); Icon(Icons.Default.ArrowForward, null)
+            factory = { context ->
+                WebView(context).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.loadsImagesAutomatically = true
+                    settings.javaScriptCanOpenWindowsAutomatically = false
+                    settings.setSupportMultipleWindows(false)
+                    settings.cacheMode = WebSettings.LOAD_DEFAULT
+                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    settings.allowFileAccess = false
+                    settings.allowContentAccess = false
+                    CookieManager.getInstance().setAcceptCookie(true)
+                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+                    webChromeClient = object : WebChromeClient() {
+                        override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                            progress = newProgress
+                        }
+
+                        override fun onReceivedTitle(view: WebView?, title: String?) {
+                            pageTitle = title?.takeIf { it.isNotBlank() } ?: "MANAINFO"
                         }
                     }
-                }
-            }
-            item {
-                OutlinedTextField(
-                    value = search, onValueChange = { search = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(if (telugu) "వ్యాసాలు వెతకండి..." else "Search guides and articles...") },
-                    leadingIcon = { Icon(Icons.Default.Search, null) },
-                    singleLine = true, shape = RoundedCornerShape(16.dp)
-                )
-            }
-            item { Text(if (telugu) "సేవల విభాగాలు" else "Explore Categories",
-                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
-            items(categories) { category ->
-                Card(
-                    modifier = Modifier.fillMaxWidth().clickable {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(category.third)))
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(if (telugu) category.first else category.second, fontWeight = FontWeight.SemiBold)
-                            Text(if (telugu) category.second else category.first, style = MaterialTheme.typography.labelSmall)
+                    webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
+                            view: WebView?,
+                            request: WebResourceRequest?
+                        ): Boolean {
+                            val scheme = request?.url?.scheme?.lowercase()
+                            // Keep all normal web links (including third-party links) in this WebView.
+                            // Do not launch Chrome or another browser from the app.
+                            return scheme != "http" && scheme != "https"
                         }
-                        Icon(Icons.Default.ArrowForward, null)
+
+                        @Deprecated("Deprecated in Android API")
+                        override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                            val scheme = runCatching { android.net.Uri.parse(url).scheme?.lowercase() }.getOrNull()
+                            return scheme != "http" && scheme != "https"
+                        }
+
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            super.onPageFinished(view, url)
+                            if (!url.isNullOrBlank()) currentUrl = url
+                            refreshNavigationState(view)
+                            // Force links that request a new tab to stay in the current in-app WebView.
+                            view?.evaluateJavascript(
+                                "document.querySelectorAll('a[target=_blank]').forEach(function(a){a.target='_self';});",
+                                null
+                            )
+                        }
                     }
+                    webView = this
+                    loadUrl(HOME_URL)
                 }
+            },
+            update = { view ->
+                if (view.url != currentUrl && currentUrl.isNotBlank()) view.loadUrl(currentUrl)
+                webView = view
             }
-            item { Text(if (telugu) "తాజా కథనాలు" else "Latest Articles",
-                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
-            if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-            if (error) item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(if (telugu) "కథనాలు లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ తనిఖీ చేయండి." else "Could not load articles. Check your connection.")
-                    OutlinedButton(onClick = { refreshKey++ }) { Text(if (telugu) "మళ్లీ ప్రయత్నించండి" else "Try again") }
-                }
-            }
-            if (!loading && !error && articles.isEmpty()) item {
-                Text(if (telugu) "కథనాలు కనుగొనబడలేదు." else "No articles found.")
-            }
-            items(articles) { article ->
-                Card(
-                    modifier = Modifier.fillMaxWidth().clickable {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(article.url)))
-                    },
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(article.title, fontWeight = FontWeight.Bold)
-                        if (article.excerpt.isNotBlank()) Text(article.excerpt, maxLines = 3,
-                            style = MaterialTheme.typography.bodyMedium)
-                        Text(article.date, style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-            }
-            item {
-                Text(if (telugu) "MANAINFO స్వతంత్ర సమాచార వెబ్‌సైట్; ప్రభుత్వ అధికారిక పోర్టల్ కాదు."
-                    else "MANAINFO is an independent information website, not a government portal.",
-                    style = MaterialTheme.typography.labelSmall)
-                TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$SITE/privacy-policy/"))) }) {
-                    Text(if (telugu) "గోప్యతా విధానం" else "Privacy Policy")
-                }
-                TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$SITE/contact-2/"))) }) {
-                    Text(if (telugu) "సంప్రదించండి" else "Contact MANAINFO")
-                }
-            }
-        }
+        )
     }
 }
