@@ -5,9 +5,9 @@ An open-source WordPress toolkit for publishing practical citizen-service inform
 **Website:** https://manainfo.com  
 **Repository:** https://github.com/raghavamobile/manainfo-citizen-services-toolkit
 
-## Status: early alpha (0.2.0)
+## Status: early alpha (0.3.0)
 
-Version 0.2.0 is installed and active on the live MANAINFO WordPress site. The public [Citizen Services Directory](https://manainfo.com/citizen-services/) is published with eight initial service listings. Live checks confirmed HTTP 200, shortcode rendering and keyword filtering. This remains an early alpha; browser/device coverage, accessibility review and independent security testing are still limited.
+Version 0.3.0 adds accessible shortcode pagination, unique search form IDs, bounded search input, strict review-date validation, HTTP/HTTPS-only official URLs, per-service REST metadata permissions and automated contract tests for PHP 7.4 and 8.3. The live MANAINFO site is currently running version 0.2.0; version 0.3.0 will be deployed after its CI checks pass. This remains an early alpha.
 
 ## Live directory
 
@@ -20,7 +20,10 @@ Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-ser
 - Exposes the service content type and registered service metadata through authenticated WordPress REST endpoints for authorized editors.
 - Provides the `[manainfo_services]` shortcode to display published service entries.
 - Shows bilingual Telugu/English interface labels.
-- Includes a basic keyword search and responsive card layout.
+- Includes bounded keyword search, accessible previous/next pagination and responsive cards.
+- Validates review dates and restricts official source URLs to HTTP/HTTPS.
+- Uses per-service edit permissions for registered REST metadata.
+- Runs PHP syntax and plugin contract checks on PHP 7.4 and 8.3.
 - Escapes displayed values and checks permissions/nonces when saving service metadata.
 
 The service text itself must be entered and maintained by the site editor. The plugin does not automatically translate content or verify government rules and links.
@@ -34,7 +37,7 @@ The service text itself must be entered and maintained by the site editor. The p
 5. Add a title and description, complete the service details panel, then publish.
 6. Add `[manainfo_services]` to a WordPress page to display published service entries.
 
-See [docs/INSTALLATION.md](docs/INSTALLATION.md) for setup guidance and [docs/TEST-REPORT.md](docs/TEST-REPORT.md) for the live deployment checks. The WordPress plugin directory metadata is in [readme.txt](readme.txt).
+See [docs/INSTALLATION.md](docs/INSTALLATION.md) for setup guidance, [docs/TEST-REPORT.md](docs/TEST-REPORT.md) for deployment checks, and [SECURITY.md](SECURITY.md) for vulnerability reporting. Automated checks are in [tests/contract-tests.php](tests/contract-tests.php). The WordPress plugin directory metadata is in [readme.txt](readme.txt).
 
 ## Example shortcode
 
@@ -42,6 +45,7 @@ See [docs/INSTALLATION.md](docs/INSTALLATION.md) for setup guidance and [docs/TE
 [manainfo_services]
 [manainfo_services per_page="20" language="te"]
 [manainfo_services per_page="20" language="en"]
+[manainfo_services per_page="10" show_search="no"]
 ```
 
 ## Project principles
