@@ -2,7 +2,7 @@
 
 ## Requirements
 
-The plugin header currently declares WordPress 6.4+ and PHP 7.4+. Version 0.4.0 adds separate Telugu and English service title/description fields and cross-language keyword search. These are the project's initial compatibility targets, not a claim that the plugin has been tested across every supported version.
+The plugin header currently declares WordPress 6.4+ and PHP 7.4+. Version 0.5.0 adds hierarchical service categories, public category filtering and bilingual service descriptions. These are the project's initial compatibility targets, not a claim that the plugin has been tested across every supported version.
 
 ## Install from source
 
@@ -43,18 +43,26 @@ Create or edit a WordPress page and add one of these shortcodes:
 [manainfo_services per_page="10" language="te"]
 ```
 
-The `language` attribute selects Telugu (`te`), English (`en`) or bilingual (`both`) titles and descriptions. It does not translate content. If a selected language field is empty, the shortcode falls back to the legacy shared title/content. In `both` mode, populated localized fields are rendered separately. The `per_page` attribute is limited to 1–50. `show_search="no"` hides the search form. The directory uses previous/next pagination when more results are available.
+The `language` attribute selects Telugu (`te`), English (`en`) or bilingual (`both`) titles and descriptions. It does not translate content. If a selected language field is empty, the shortcode falls back to the legacy shared title/content. In `both` mode, populated localized fields are rendered separately. The public category dropdown filters by a hierarchical service category and is preserved across pagination. The `per_page` attribute is limited to 1–50. `show_search="no"` hides the search form. The directory uses previous/next pagination when more results are available.
 
 ## Automated checks
 
-Run the local contract tests with:
+Run the lightweight contract tests with:
 
 ```bash
 php -l manainfo-citizen-services-toolkit.php
 php tests/contract-tests.php
 ```
 
-GitHub Actions runs both checks on PHP 7.4 and PHP 8.3 for pushes and pull requests.
+For a full WordPress integration test environment, install Composer dependencies, start a disposable MySQL database, install the WordPress core test suite and run PHPUnit:
+
+```bash
+composer install
+bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest
+composer test:integration
+```
+
+GitHub Actions runs the contract tests on PHP 7.4 and PHP 8.3, and the WordPress/MySQL integration suite on PHP 8.3. The integration suite creates disposable test posts and terms; it does not connect to the live MANAINFO website.
 
 ## Manual test checklist
 
@@ -84,6 +92,6 @@ The four localized title/description metadata fields are registered and editable
 - No service import or government API integration.
 - No user-facing application submission or document upload.
 - No automated verification of government rules, fees, or URLs.
-- No full WordPress integration test suite yet; the current CI contract tests use WordPress function stubs.
+- The WordPress integration suite is an automated test environment, not a full browser/device matrix or a substitute for an independent security audit.
 - No independent penetration test or full cross-browser/device test has been completed.
 - The initial directory contains broad portal-level records; service-specific rules and document lists still require official-source review before being expanded.
