@@ -13,6 +13,10 @@ The repository includes an initial WordPress plugin source file and project docu
 
 Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-services/). The initial listings cover Telangana MeeSeva, Bhu Bharati, Registration & Stamps, ePanchayat, ePASS, Birth & Death Registration, eMunicipal, and the Income Tax e-Filing portal. Every listing points users to an official portal and states that requirements, fees and eligibility must be checked for the selected service.
 
+## Live directory
+
+Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-services/). The initial listings cover Telangana MeeSeva, Bhu Bharati, Registration & Stamps, ePanchayat, ePASS, Birth & Death Registration, eMunicipal, and the Income Tax e-Filing portal. Every listing points users to an official portal and advises them to confirm service-specific requirements, fees and eligibility.
+
 ## Current functionality
 
 - Adds a **Citizen Services** content type in the WordPress dashboard.
