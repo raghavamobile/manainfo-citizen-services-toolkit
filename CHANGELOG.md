@@ -2,6 +2,14 @@
 
 All notable project changes are documented here.
 
+## 0.2.0 - 2026-12-20
+
+- Exposed the Citizen Services content type to authenticated WordPress REST tooling.
+- Registered service metadata fields with REST schemas, sanitizers, and editor capability checks.
+- Incremented the plugin version to 0.2.0.
+
+
+
 ## 0.1.0 - 2026-12-20
 
 - Created the initial public repository.
