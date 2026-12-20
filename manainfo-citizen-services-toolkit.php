@@ -3,7 +3,7 @@
  * Plugin Name: MANAINFO Citizen Services Toolkit
  * Plugin URI: https://manainfo.com/
  * Description: Publish bilingual citizen-service information using a service content type and the [manainfo_services] shortcode.
- * Version: 0.4.0
+ * Version: 0.5.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: MANAINFO
@@ -32,8 +32,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Core plugin class.
  */
 final class MANAINFO_Citizen_Services_Toolkit {
-	const VERSION   = '0.4.0';
+	const VERSION   = '0.5.0';
 	const POST_TYPE = 'mana_service';
+	const TAXONOMY  = 'mana_service_category';
 	const NONCE_KEY = 'manainfo_service_meta_nonce';
 
 	/**
@@ -78,6 +79,36 @@ final class MANAINFO_Citizen_Services_Toolkit {
 				'supports'            => array( 'title', 'editor', 'excerpt', 'custom-fields' ),
 				'capability_type'     => 'post',
 				'map_meta_cap'        => true,
+			)
+		);
+
+		$category_labels = array(
+			'name'              => __( 'Service Categories', 'manainfo-citizen-services-toolkit' ),
+			'singular_name'     => __( 'Service Category', 'manainfo-citizen-services-toolkit' ),
+			'search_items'      => __( 'Search Service Categories', 'manainfo-citizen-services-toolkit' ),
+			'all_items'         => __( 'All Service Categories', 'manainfo-citizen-services-toolkit' ),
+			'parent_item'       => __( 'Parent Service Category', 'manainfo-citizen-services-toolkit' ),
+			'parent_item_colon' => __( 'Parent Service Category:', 'manainfo-citizen-services-toolkit' ),
+			'edit_item'         => __( 'Edit Service Category', 'manainfo-citizen-services-toolkit' ),
+			'update_item'       => __( 'Update Service Category', 'manainfo-citizen-services-toolkit' ),
+			'add_new_item'      => __( 'Add New Service Category', 'manainfo-citizen-services-toolkit' ),
+			'new_item_name'     => __( 'New Service Category Name', 'manainfo-citizen-services-toolkit' ),
+			'menu_name'         => __( 'Categories', 'manainfo-citizen-services-toolkit' ),
+		);
+
+		register_taxonomy(
+			self::TAXONOMY,
+			array( self::POST_TYPE ),
+			array(
+				'labels'            => $category_labels,
+				'hierarchical'      => true,
+				'public'            => false,
+				'show_ui'           => true,
+				'show_admin_column' => true,
+				'show_in_rest'      => true,
+				'rest_base'         => 'mana_service_category',
+				'query_var'         => false,
+				'rewrite'           => false,
 			)
 		);
 
@@ -397,6 +428,12 @@ final class MANAINFO_Citizen_Services_Toolkit {
 		$show_search = is_scalar( $atts['show_search'] )
 			&& ! in_array( strtolower( trim( (string) $atts['show_search'] ) ), array( '0', 'false', 'no', 'off' ), true );
 
+		$category_slug = ( isset( $_GET['mana_service_category'] ) && is_string( $_GET['mana_service_category'] ) )
+			? sanitize_title( wp_unslash( $_GET['mana_service_category'] ) )
+			: '';
+		$selected_category = '';
+		$category_term     = ( '' !== $category_slug ) ? get_term_by( 'slug', $category_slug, self::TAXONOMY ) : false;
+
 		$query_args = array(
 			'post_type'           => self::POST_TYPE,
 			'post_status'         => 'publish',
@@ -414,6 +451,17 @@ final class MANAINFO_Citizen_Services_Toolkit {
 			add_filter( 'posts_search', array( $this, 'filter_search_all_languages' ), 10, 2 );
 		}
 
+		if ( $category_term && ! is_wp_error( $category_term ) ) {
+			$selected_category      = $category_term->slug;
+			$query_args['tax_query'] = array(
+				array(
+					'taxonomy' => self::TAXONOMY,
+					'field'    => 'term_id',
+					'terms'    => array( (int) $category_term->term_id ),
+				),
+			);
+		}
+
 		$services = new WP_Query( $query_args );
 
 		// Keep out-of-range page numbers from producing a misleading empty directory.
@@ -429,16 +477,34 @@ final class MANAINFO_Citizen_Services_Toolkit {
 
 		ob_start();
 		$this->enqueue_frontend_styles();
-		$search_id = wp_unique_id( 'mana-service-search-' );
+		$search_id     = wp_unique_id( 'mana-service-search-' );
+		$category_id   = wp_unique_id( 'mana-service-category-' );
+		$category_terms = get_terms(
+			array(
+				'taxonomy'   => self::TAXONOMY,
+				'hide_empty' => false,
+				'orderby'    => 'name',
+				'order'      => 'ASC',
+			)
+		);
 		?>
 		<section class="manainfo-cst" aria-label="<?php echo esc_attr( $this->get_label( 'Citizen services', 'పౌర సేవలు', $language ) ); ?>">
 			<?php if ( $show_search ) : ?>
 				<form class="manainfo-cst__search" role="search" method="get" action="<?php echo esc_url( get_permalink() ); ?>">
-					<label class="screen-reader-text" for="<?php echo esc_attr( $search_id ); ?>"><?php echo esc_html( $this->get_label( 'Search services', 'సేవలను వెతకండి', $language ) ); ?></label>
+					<label class="screen-reader-text" for="<?php echo esc_attr( $search_id ); ?>"><?php echo esc_html( $this->get_label( 'Search services', 'వెతకండి / Search services', $language ) ); ?></label>
 					<input id="<?php echo esc_attr( $search_id ); ?>" type="search" name="mana_service_search" value="<?php echo esc_attr( $search ); ?>" maxlength="100" placeholder="<?php echo esc_attr( $this->get_label( 'Search services…', 'సేవలను వెతకండి…', $language ) ); ?>">
-					<button type="submit"><?php echo esc_html( $this->get_label( 'Search', 'వెతకండి', $language ) ); ?></button>
-					<?php if ( '' !== $search ) : ?>
-						<a class="manainfo-cst__clear" href="<?php echo esc_url( remove_query_arg( array( 'mana_service_search', 'mana_service_page' ) ) ); ?>"><?php echo esc_html( $this->get_label( 'Clear', 'తొలగించు', $language ) ); ?></a>
+					<label class="screen-reader-text" for="<?php echo esc_attr( $category_id ); ?>"><?php echo esc_html( $this->get_label( 'Filter by category', 'వర్గం ద్వారా వడపోసి చూడండి', $language ) ); ?></label>
+					<select id="<?php echo esc_attr( $category_id ); ?>" name="mana_service_category">
+						<option value=""><?php echo esc_html( $this->get_label( 'All categories', 'అన్ని వర్గాలు', $language ) ); ?></option>
+						<?php if ( ! is_wp_error( $category_terms ) ) : ?>
+							<?php foreach ( $category_terms as $category_item ) : ?>
+								<option value="<?php echo esc_attr( $category_item->slug ); ?>" <?php selected( $selected_category, $category_item->slug ); ?>><?php echo esc_html( $category_item->name ); ?></option>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</select>
+					<button type="submit"><?php echo esc_html( $this->get_label( 'Apply', 'చూపించు', $language ) ); ?></button>
+					<?php if ( '' !== $search || '' !== $selected_category ) : ?>
+						<a class="manainfo-cst__clear" href="<?php echo esc_url( remove_query_arg( array( 'mana_service_search', 'mana_service_category', 'mana_service_page' ) ) ); ?>"><?php echo esc_html( $this->get_label( 'Clear filters', 'ఫిల్టర్లు తొలగించు', $language ) ); ?></a>
 					<?php endif; ?>
 				</form>
 			<?php endif; ?>
@@ -465,6 +531,16 @@ final class MANAINFO_Citizen_Services_Toolkit {
 						$has_language_descriptions = ( '' !== $description_te || '' !== $description_en );
 						?>
 						<article class="manainfo-cst__card">
+							<?php
+							$service_categories = get_the_terms( $post_id, self::TAXONOMY );
+							if ( ! is_wp_error( $service_categories ) && ! empty( $service_categories ) ) :
+								?>
+								<p class="manainfo-cst__categories">
+									<?php foreach ( $service_categories as $service_category ) : ?>
+										<span class="manainfo-cst__category"><?php echo esc_html( $service_category->name ); ?></span>
+									<?php endforeach; ?>
+								</p>
+							<?php endif; ?>
 							<h2 class="manainfo-cst__title">
 								<?php if ( 'te' === $language ) : ?>
 									<span lang="te"><?php echo esc_html( '' !== $title_te ? $title_te : $legacy_title ); ?></span>
@@ -549,6 +625,9 @@ final class MANAINFO_Citizen_Services_Toolkit {
 				if ( '' !== $search ) {
 					$pagination_url = add_query_arg( 'mana_service_search', $search, $pagination_url );
 				}
+				if ( '' !== $selected_category ) {
+					$pagination_url = add_query_arg( 'mana_service_category', $selected_category, $pagination_url );
+				}
 				?>
 				<nav class="manainfo-cst__pagination" aria-label="<?php echo esc_attr( $this->get_label( 'Service directory pages', 'సేవల డైరెక్టరీ పేజీలు', $language ) ); ?>">
 					<?php if ( $current_page > 1 ) : ?>
@@ -581,7 +660,9 @@ final class MANAINFO_Citizen_Services_Toolkit {
 		$css = '
 			.manainfo-cst{--mana-border:#d9e1e8;--mana-ink:#1f2937;--mana-muted:#5b6573;color:var(--mana-ink);margin:1.5rem 0}
 			.manainfo-cst__search{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
-			.manainfo-cst__search input{flex:1 1 14rem;min-width:0;padding:.7rem;border:1px solid var(--mana-border);border-radius:.4rem}
+			.manainfo-cst__search input,.manainfo-cst__search select{flex:1 1 14rem;min-width:0;padding:.7rem;border:1px solid var(--mana-border);border-radius:.4rem;background:#fff;color:inherit}
+			.manainfo-cst__categories{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .65rem}
+			.manainfo-cst__category{display:inline-block;padding:.2rem .55rem;border-radius:1rem;background:#eef2ff;color:#334155;font-size:.78rem}
 			.manainfo-cst__search button,.manainfo-cst__action a{display:inline-block;padding:.65rem 1rem;border:1px solid #1d4ed8;border-radius:.4rem;background:#1d4ed8;color:#fff;text-decoration:none}
 			.manainfo-cst__clear{align-self:center}
 			.manainfo-cst__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
