@@ -7,7 +7,7 @@ An open-source WordPress toolkit for publishing practical citizen-service inform
 
 ## Status: early alpha (0.4.0)
 
-Version 0.3.0 adds accessible shortcode pagination, unique search form IDs, bounded search input, strict review-date validation, HTTP/HTTPS-only official URLs, per-service REST metadata permissions and automated contract tests for PHP 7.4 and 8.3. Version 0.4.0 adds separate Telugu and English service titles and descriptions, legacy-content fallback for existing records, and search across both language fields. It is being validated on a feature branch before live rollout; the live MANAINFO site remains on version 0.3.0 until the change is merged and deployed.
+Version 0.3.0 added accessible shortcode pagination, stronger metadata validation and PHP compatibility tests. Version 0.4.0 is merged into `main` and installed and active on the live MANAINFO site. All eight initial service entries now have separate Telugu and English titles. The directory was checked in Telugu, English and bilingual modes; search finds records using Telugu and English title text. Existing shared descriptions remain as fallback until editors add reviewed language-specific descriptions.
 
 ## Live directory
 
@@ -16,7 +16,7 @@ Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-ser
 ## Current functionality
 
 - Adds a **Citizen Services** content type in the WordPress dashboard.
-- Adds separate Telugu and English title and description fields for every service.
+- Adds separate Telugu and English title and description fields for every service. The initial eight live service entries have bilingual titles; descriptions can be translated gradually by editors.
 - Keeps existing service records working by falling back to the shared WordPress title/content when translated fields are empty.
 - Searches legacy content and both language-specific titles and descriptions.
 - Stores eligibility, required documents, fee information, official application URL, and last-verified date for each service.
