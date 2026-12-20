@@ -148,7 +148,7 @@ final class MANAINFO_Citizen_Services_Toolkit {
 	 * @param int $post_id Current post ID.
 	 */
 	public function save_service_meta( $post_id ) {
-		if ( ! isset( $_POST[ self::NONCE_KEY ] ) ) {
+		if ( ! isset( $_POST[ self::NONCE_KEY ] ) || ! is_string( $_POST[ self::NONCE_KEY ] ) ) {
 			return;
 		}
 
@@ -171,7 +171,9 @@ final class MANAINFO_Citizen_Services_Toolkit {
 		);
 
 		foreach ( $text_fields as $key ) {
-			$value = isset( $_POST[ $key ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) : '';
+			$value = ( isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) )
+				? sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) )
+				: '';
 			if ( '' === $value ) {
 				delete_post_meta( $post_id, $key );
 			} else {
@@ -181,7 +183,9 @@ final class MANAINFO_Citizen_Services_Toolkit {
 
 		$single_line_fields = array( '_mana_fee', '_mana_reviewed_on' );
 		foreach ( $single_line_fields as $key ) {
-			$value = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+			$value = ( isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) )
+				? sanitize_text_field( wp_unslash( $_POST[ $key ] ) )
+				: '';
 			if ( '' === $value ) {
 				delete_post_meta( $post_id, $key );
 			} else {
@@ -189,7 +193,9 @@ final class MANAINFO_Citizen_Services_Toolkit {
 			}
 		}
 
-		$url = isset( $_POST['_mana_official_url'] ) ? esc_url_raw( wp_unslash( $_POST['_mana_official_url'] ), array( 'http', 'https' ) ) : '';
+		$url = ( isset( $_POST['_mana_official_url'] ) && is_string( $_POST['_mana_official_url'] ) )
+			? esc_url_raw( wp_unslash( $_POST['_mana_official_url'] ), array( 'http', 'https' ) )
+			: '';
 		if ( '' === $url ) {
 			delete_post_meta( $post_id, '_mana_official_url' );
 		} else {
@@ -226,8 +232,9 @@ final class MANAINFO_Citizen_Services_Toolkit {
 	public function render_services_shortcode( $atts ) {
 		$atts = shortcode_atts(
 			array(
-				'per_page' => 12,
-				'language' => 'both',
+				'per_page'    => 12,
+				'language'    => 'both',
+				'show_search' => 'yes',
 			),
 			$atts,
 			'manainfo_services'
@@ -241,7 +248,7 @@ final class MANAINFO_Citizen_Services_Toolkit {
 		$per_page = absint( $atts['per_page'] );
 		$per_page = max( 1, min( 50, $per_page ) );
 
-		$search = isset( $_GET['mana_service_search'] )
+		$search = ( isset( $_GET['mana_service_search'] ) && is_string( $_GET['mana_service_search'] ) )
 			? sanitize_text_field( wp_unslash( $_GET['mana_service_search'] ) )
 			: '';
 
