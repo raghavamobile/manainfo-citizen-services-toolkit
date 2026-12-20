@@ -351,9 +351,9 @@ final class MANAINFO_Citizen_Services_Toolkit {
 
 		ob_start();
 		$this->enqueue_frontend_styles();
-		?>
+		<?php
 		$search_id = wp_unique_id( 'mana-service-search-' );
-
+		?>
 		<section class="manainfo-cst" aria-label="<?php echo esc_attr( $this->get_label( 'Citizen services', 'పౌర సేవలు', $language ) ); ?>">
 			<?php if ( $show_search ) : ?>
 				<form class="manainfo-cst__search" role="search" method="get" action="<?php echo esc_url( get_permalink() ); ?>">
