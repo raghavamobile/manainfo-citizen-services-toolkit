@@ -1,0 +1,26 @@
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+/vendor/
+/node_modules/
+/dist/
+/build/
+
+# Test and tool caches
+.phpunit.cache/
+.phpstan/
+.php-cs-fixer.cache
+
+# Editor and operating-system files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs and generated archives
+*.log
+*.zip
