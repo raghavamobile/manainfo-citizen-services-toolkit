@@ -9,7 +9,8 @@ All notable project changes are documented here.
 - Installed and activated plugin version 0.2.0 on the live MANAINFO website.
 - Published the Citizen Services Directory page and eight initial service listings with Telugu and English descriptions.
 - Tested live shortcode rendering, MeeSeva keyword filtering, and no-results behavior; the directory page returned HTTP 200.
-- Added a link to the directory from the existing Services & Information page.
+- Added a link to the directory from the existing Services & Information page and the site's Important Links navigation submenu.
+- Expanded Registration & Stamps, eMunicipal and ePASS entries using current official portal information.
 
 
 
