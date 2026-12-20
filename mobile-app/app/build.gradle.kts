@@ -12,11 +12,11 @@ val hasReleaseSigning = listOf(releaseStorePath, releaseStorePassword, releaseKe
 
 android {
     namespace = "com.manainfo.app"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.manainfo.app"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
     }
