@@ -11,6 +11,10 @@ All notable project changes are documented here.
 - Extend keyword search to legacy post content and both languages' title and description metadata.
 - Add automated contract coverage for registered language fields, language-tagged output and multilingual search.
 - Preserve the existing service metadata, pagination, security and shortcode behavior.
+- Merge PR #4 after PHP 7.4 and PHP 8.3 checks passed.
+- Install and activate version 0.4.0 on the live MANAINFO site.
+- Add Telugu and English titles to the eight published service entries.
+- Verify Telugu, English and bilingual directory modes and search using Telugu and English title terms.
 
 
 
