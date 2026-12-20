@@ -3,7 +3,7 @@ Contributors: raghavamobile
 Tags: citizen-services, telangana, meeseva, bilingual
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -16,6 +16,9 @@ MANAINFO Citizen Services Toolkit provides a WordPress content type for maintain
 Features:
 * Citizen Services content type in the WordPress dashboard.
 * Separate Telugu and English service titles and descriptions entered by the editor.
+* Hierarchical Service Categories with a public category filter.
+* Category labels on service cards and category-aware pagination.
+* WordPress integration tests for rendering, search, fallback and category filtering.
 * Legacy title/content fallback keeps existing service entries compatible.
 * Search matches legacy content and both language-specific title/description fields.
 * Service metadata fields for eligibility, required documents, fees, official links and review dates.
@@ -53,6 +56,11 @@ The language attribute selects Telugu (`te`), English (`en`) or bilingual (`both
 This is an independent information resource and is not affiliated with any government department. Verify current requirements with the relevant official department or portal. Do not store Aadhaar numbers, passwords, OTPs, bank details or other sensitive personal information in service entries.
 
 == Changelog ==
+
+= 0.5.0 =
+* Add hierarchical service categories and a public category filter.
+* Show categories on service cards and retain category selection in pagination.
+* Add real WordPress integration tests using a temporary MySQL-backed test site.
 
 = 0.4.0 =
 * Add separate Telugu and English title and description fields.
