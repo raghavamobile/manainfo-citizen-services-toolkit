@@ -10,8 +10,9 @@ error_reporting( E_ALL );
 
 define( 'ABSPATH', dirname( __DIR__ ) . '/' );
 
-$GLOBALS['mana_test_registered_types'] = array();
-$GLOBALS['mana_test_registered_meta']  = array();
+$GLOBALS['mana_test_registered_types']      = array();
+$GLOBALS['mana_test_registered_taxonomies'] = array();
+$GLOBALS['mana_test_registered_meta']       = array();
 $GLOBALS['mana_test_editable_posts']   = array( 101 );
 
 function add_action( $hook, $callback ) {
@@ -59,6 +60,14 @@ function esc_url_raw( $url, $protocols = array( 'http', 'https' ) ) {
 function register_post_type( $post_type, $args ) {
 	$GLOBALS['mana_test_registered_types'][ $post_type ] = $args;
 	return (object) array( 'name' => $post_type );
+}
+
+function register_taxonomy( $taxonomy, $object_type, $args ) {
+	$GLOBALS['mana_test_registered_taxonomies'][ $taxonomy ] = array(
+		'object_type' => $object_type,
+		'args'        => $args,
+	);
+	return true;
 }
 
 function register_post_meta( $post_type, $meta_key, $args ) {
@@ -119,6 +128,18 @@ $type_args = $GLOBALS['mana_test_registered_types']['mana_service'];
 mana_test_assert(
 	isset( $type_args['show_in_rest'] ) && true === $type_args['show_in_rest'],
 	'Citizen Services content type is available to authenticated REST tooling'
+);
+
+$category_taxonomy = $GLOBALS['mana_test_registered_taxonomies']['mana_service_category'];
+mana_test_assert(
+	isset( $category_taxonomy['args']['hierarchical'] ) && true === $category_taxonomy['args']['hierarchical'],
+	'Service category taxonomy supports hierarchical categories'
+);
+
+mana_test_assert(
+	isset( $category_taxonomy['args']['show_in_rest'] ) && true === $category_taxonomy['args']['show_in_rest']
+		&& 'mana_service_category' === $category_taxonomy['args']['rest_base'],
+	'Service category taxonomy is exposed using its documented REST base'
 );
 
 mana_test_assert(
@@ -250,6 +271,18 @@ mana_test_assert(
 mana_test_assert(
 	false !== strpos( $source, "array( '0', 'false', 'no', 'off' )" ),
 	'Search visibility accepts common false values consistently'
+);
+
+mana_test_assert(
+	false !== strpos( $source, "name=\"mana_service_category\"" )
+		&& false !== strpos( $source, 'get_term_by( \'slug\', $category_slug, self::TAXONOMY )' ),
+	'Public shortcode includes a category selector and validates selected category slugs'
+);
+
+mana_test_assert(
+	false !== strpos( $source, "'tax_query' = " )
+		|| false !== strpos( $source, "'tax_query' =" ),
+	'Shortcode query supports taxonomy filtering'
 );
 
 echo PHP_EOL . "All MANAINFO plugin contract tests passed." . PHP_EOL;
