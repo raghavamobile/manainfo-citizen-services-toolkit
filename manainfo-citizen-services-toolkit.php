@@ -3,7 +3,7 @@
  * Plugin Name: MANAINFO Citizen Services Toolkit
  * Plugin URI: https://manainfo.com/
  * Description: Publish bilingual citizen-service information using a service content type and the [manainfo_services] shortcode.
- * Version: 0.1.0
+ * Version: 0.2.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: MANAINFO
@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Core plugin class.
  */
 final class MANAINFO_Citizen_Services_Toolkit {
-	const VERSION   = '0.1.0';
+	const VERSION   = '0.2.0';
 	const POST_TYPE = 'mana_service';
 	const NONCE_KEY = 'manainfo_service_meta_nonce';
 
@@ -73,13 +73,39 @@ final class MANAINFO_Citizen_Services_Toolkit {
 				'exclude_from_search' => true,
 				'show_ui'             => true,
 				'show_in_menu'        => true,
-				'show_in_rest'        => false,
+				'show_in_rest'        => true,
 				'menu_icon'           => 'dashicons-list-view',
 				'supports'            => array( 'title', 'editor', 'excerpt' ),
 				'capability_type'     => 'post',
 				'map_meta_cap'        => true,
 			)
 		);
+
+		// Expose only service information to authenticated WordPress editors via REST.
+		// Published entries remain intended for public display through the shortcode.
+		$meta_fields = array(
+			'_mana_eligibility'  => 'sanitize_textarea_field',
+			'_mana_documents'    => 'sanitize_textarea_field',
+			'_mana_fee'          => 'sanitize_text_field',
+			'_mana_official_url' => 'esc_url_raw',
+			'_mana_reviewed_on'  => 'sanitize_text_field',
+		);
+
+		foreach ( $meta_fields as $meta_key => $sanitize_callback ) {
+			register_post_meta(
+				self::POST_TYPE,
+				$meta_key,
+				array(
+					'type'              => 'string',
+					'single'            => true,
+					'show_in_rest'      => true,
+					'sanitize_callback' => $sanitize_callback,
+					'auth_callback'     => function () {
+						return current_user_can( 'edit_posts' );
+					},
+				)
+			);
+		}
 	}
 
 	/**
