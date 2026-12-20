@@ -182,6 +182,12 @@ private fun ManaInfoHome() {
                 Text(if (telugu) "MANAINFO స్వతంత్ర సమాచార వెబ్‌సైట్; ప్రభుత్వ అధికారిక పోర్టల్ కాదు."
                     else "MANAINFO is an independent information website, not a government portal.",
                     style = MaterialTheme.typography.labelSmall)
+                TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$SITE/privacy-policy/"))) }) {
+                    Text(if (telugu) "గోప్యతా విధానం" else "Privacy Policy")
+                }
+                TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$SITE/contact-2/"))) }) {
+                    Text(if (telugu) "సంప్రదించండి" else "Contact MANAINFO")
+                }
             }
         }
     }
