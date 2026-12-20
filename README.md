@@ -1,50 +1,59 @@
 # MANAINFO Citizen Services Toolkit
 
-An open-source project to organize citizen-service information and practical digital-service resources for Telangana, India.
+An open-source WordPress toolkit for publishing practical citizen-service information in Telugu and English, initially focused on Telangana, India.
 
-**Project website:** https://manainfo.com  
+**Website:** https://manainfo.com  
 **Repository:** https://github.com/raghavamobile/manainfo-citizen-services-toolkit
 
-## Project status
+## Status: early alpha (0.1.0)
 
-This repository is the initial public project scaffold. It currently contains project documentation and contribution guidance. A production-ready WordPress plugin, automated service directory, and live website integration have **not** yet been released.
+The repository now includes an initial WordPress plugin source file and project documentation. The plugin provides an admin-managed service content type and a public shortcode listing. It is an early development version: it has **not** yet been tested on the live MANAINFO website, audited for production deployment, or released as a stable plugin.
 
-## Goals
+## Current functionality
 
-- Make citizen-service information easier to find and understand.
-- Support Telugu and English content.
-- Provide clear checklists and document-preparation guidance.
-- Keep information maintainable, attributable, and easy to update.
-- Build toward an accessible WordPress integration after testing.
+- Adds a **Citizen Services** content type in the WordPress dashboard.
+- Stores eligibility, required documents, fee information, official application URL, and last-verified date for each service.
+- Provides the `[manainfo_services]` shortcode to display published service entries.
+- Shows bilingual Telugu/English interface labels.
+- Includes a basic keyword search and responsive card layout.
+- Escapes displayed values and checks permissions/nonces when saving service metadata.
 
-## Planned components
+The service text itself must be entered and maintained by the site editor. The plugin does not automatically translate content or verify government rules and links.
 
-1. **Service information:** structured descriptions of services, eligibility, required documents, fees, and official application links.
-2. **Checklists:** printable preparation checklists for common citizen services.
-3. **Bilingual content:** Telugu and English labels and explanatory content.
-4. **WordPress integration:** a plugin or block-based interface, developed and tested separately before production release.
+## Installation (development/testing)
+
+1. Download or clone this repository.
+2. Copy the repository folder into `wp-content/plugins/manainfo-citizen-services-toolkit/`.
+3. Activate **MANAINFO Citizen Services Toolkit** in WordPress → Plugins.
+4. In the dashboard, open **Citizen Services → Add New**.
+5. Add a title and description, complete the service details panel, then publish.
+6. Add `[manainfo_services]` to a WordPress page to display published service entries.
+
+See [docs/INSTALLATION.md](docs/INSTALLATION.md) for testing guidance.
+
+## Example shortcode
+
+```text
+[manainfo_services]
+[manainfo_services per_page="20" language="te"]
+[manainfo_services per_page="20" language="en"]
+```
+
+## Project principles
+
+- Publish service information with official source links and review dates.
+- Keep Telugu and English content understandable and consistent.
+- Do not collect Aadhaar numbers, bank details, passwords, OTPs, or other sensitive personal information.
+- Avoid unsupported claims about eligibility, fees, deadlines, or government approval.
 
 ## Important disclaimer
 
-This project is an independent information resource. It is not an official government website and is not affiliated with any government department. Service rules, fees, eligibility, document requirements, and application links can change. Always verify details with the relevant official department or portal before applying.
-
-Do not submit Aadhaar numbers, bank details, passwords, OTPs, or other sensitive personal information through this project.
-
-## Development
-
-The first milestone is documentation and project structure. Implementation decisions, supported WordPress/PHP versions, security requirements, translations, and automated tests will be documented as the code is developed.
+MANAINFO is an independent information resource, not a government website and not affiliated with any government department. Service rules, fees, eligibility, document requirements, and application links can change. Users must confirm current requirements with the relevant official department or portal.
 
 ## Contributing
 
-Contributions are welcome. Please:
-
-1. Open an issue describing the proposed change.
-2. Cite an official source for government-service facts.
-3. Avoid publishing personal or confidential data.
-4. Submit changes with clear descriptions and tests where applicable.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/CONTENT-MODEL.md](docs/CONTENT-MODEL.md). Contributions that change government-service facts should cite an official source and include a verification date.
 
 ## License
 
-This project is intended to be distributed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
+Licensed under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
