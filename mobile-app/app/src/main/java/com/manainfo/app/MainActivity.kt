@@ -77,9 +77,9 @@ private fun ManaInfoHome() {
         Triple("పౌర సేవలు", "Citizen Services", "$SITE/application-forms/"),
         Triple("ప్రభుత్వ పథకాలు", "Government Schemes", "$SITE/government-schemes/"),
         Triple("భూమి & ఆస్తి", "Land & Property", "$SITE/land-property-services/"),
-        Triple("ఫైనాన్స్ & బ్యాంకింగ్", "Finance & Banking", "$SITE/"),
-        Triple("ఆదాయపు పన్ను & GST", "Income Tax & GST", "$SITE/"),
-        Triple("పశుసంవర్ధక & వ్యవసాయం", "Livestock & Farming", "$SITE/"),
+        Triple("ఫైనాన్స్ & బ్యాంకింగ్", "Finance & Banking", "$SITE/financial-services/"),
+        Triple("ఆదాయపు పన్ను & GST", "Income Tax & GST", "$SITE/income-tax-gst/"),
+        Triple("పశుసంవర్ధక & వ్యవసాయం", "Livestock & Farming", "$SITE/livestock-farming/"),
         Triple("టెక్నాలజీ", "Technology", "$SITE/technology-digital-services/"),
         Triple("స్టడీ మెటీరియల్", "Study Materials", "$SITE/study-materials/")
     )
