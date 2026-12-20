@@ -2,6 +2,20 @@
 
 All notable project changes are documented here.
 
+## 0.3.0 - 2026-12-20
+
+- Add accessible previous/next pagination to the service directory shortcode.
+- Preserve keyword search while navigating between result pages.
+- Use a unique search field ID for every shortcode instance and limit search input to 100 characters.
+- Normalize the show_search attribute so 0, false, no and off all disable the search form.
+- Validate review dates strictly as real YYYY-MM-DD calendar dates.
+- Restrict official source URLs to HTTP and HTTPS schemes.
+- Require permission to edit the specific service record when writing registered REST metadata.
+- Enable WordPress custom-fields support so registered service metadata is available through the REST API.
+- Add automated contract tests and PHP compatibility checks for PHP 7.4 and 8.3.
+
+
+
 ## 0.2.0 - 2026-12-20
 
 - Exposed the Citizen Services content type to authenticated WordPress REST tooling.
