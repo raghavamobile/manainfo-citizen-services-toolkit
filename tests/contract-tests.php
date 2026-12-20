@@ -22,11 +22,23 @@ function add_shortcode( $tag, $callback ) {
 	return true;
 }
 
+function add_filter( $hook, $callback, $priority = 10, $accepted_args = 1 ) {
+	return true;
+}
+
+function remove_filter( $hook, $callback, $priority = 10 ) {
+	return true;
+}
+
 function __( $text, $domain = '' ) {
 	return $text;
 }
 
 function sanitize_text_field( $value ) {
+	return trim( strip_tags( (string) $value ) );
+}
+
+function sanitize_textarea_field( $value ) {
 	return trim( strip_tags( (string) $value ) );
 }
 
@@ -59,6 +71,36 @@ function current_user_can( $capability, $object_id = 0 ) {
 		&& in_array( (int) $object_id, $GLOBALS['mana_test_editable_posts'], true );
 }
 
+class Mana_Test_Query {
+	private $query_vars;
+
+	public function __construct( $query_vars ) {
+		$this->query_vars = $query_vars;
+	}
+
+	public function get( $key ) {
+		return isset( $this->query_vars[ $key ] ) ? $this->query_vars[ $key ] : '';
+	}
+}
+
+class Mana_Test_WPDB {
+	public $posts    = 'wp_posts';
+	public $postmeta = 'wp_postmeta';
+
+	public function esc_like( $value ) {
+		return addcslashes( $value, '_%\\' );
+	}
+
+	public function prepare( $query, ...$args ) {
+		foreach ( $args as $arg ) {
+			$query = preg_replace( '/%s/', "'" . addslashes( $arg ) . "'", $query, 1 );
+		}
+		return $query;
+	}
+}
+
+$GLOBALS['wpdb'] = new Mana_Test_WPDB();
+
 function mana_test_assert( $condition, $message ) {
 	if ( ! $condition ) {
 		fwrite( STDERR, "FAIL: " . $message . PHP_EOL );
@@ -85,9 +127,16 @@ mana_test_assert(
 );
 
 mana_test_assert(
-	5 === count( $GLOBALS['mana_test_registered_meta'] ),
-	'All five service metadata fields are registered'
+	9 === count( $GLOBALS['mana_test_registered_meta'] ),
+	'All nine service metadata fields are registered'
 );
+
+foreach ( array( '_mana_title_te', '_mana_title_en', '_mana_description_te', '_mana_description_en' ) as $localized_key ) {
+	mana_test_assert(
+		isset( $GLOBALS['mana_test_registered_meta'][ $localized_key ] ),
+		'Localized field is registered: ' . $localized_key
+	);
+}
 
 $eligibility_meta = $GLOBALS['mana_test_registered_meta']['_mana_eligibility'];
 mana_test_assert(
@@ -133,6 +182,49 @@ mana_test_assert(
 mana_test_assert(
 	'' === MANAINFO_Citizen_Services_Toolkit::sanitize_official_url( array( 'https://example.gov.in' ) ),
 	'Non-string official URL input is rejected'
+);
+
+$search_sql = $plugin->filter_search_all_languages(
+	'',
+	new Mana_Test_Query( array( 'mana_search_all_languages' => 'Telangana' ) )
+);
+
+mana_test_assert(
+	false !== strpos( $search_sql, 'wp_posts.post_title LIKE' )
+		&& false !== strpos( $search_sql, 'wp_posts.post_content LIKE' ),
+	'Multilingual search also checks the legacy WordPress title and content'
+);
+
+mana_test_assert(
+	false !== strpos( $search_sql, '_mana_title_te' )
+		&& false !== strpos( $search_sql, '_mana_title_en' )
+		&& false !== strpos( $search_sql, '_mana_description_te' )
+		&& false !== strpos( $search_sql, '_mana_description_en' ),
+	'Multilingual search checks both localized titles and descriptions'
+);
+
+mana_test_assert(
+	false !== strpos( $search_sql, "'%Telangana%'" ),
+	'Search term is passed through the prepared SQL statement'
+);
+
+$unchanged_search = $plugin->filter_search_all_languages(
+	' AND existing_search',
+	new Mana_Test_Query( array() )
+);
+
+mana_test_assert(
+	' AND existing_search' === $unchanged_search,
+	'Search SQL remains unchanged when multilingual search is not enabled'
+);
+
+$source = file_get_contents( dirname( __DIR__ ) . '/manainfo-citizen-services-toolkit.php' );
+
+mana_test_assert(
+	false !== strpos( $source, "get_post_meta( $post_id, '_mana_title_te', true )" )
+		&& false !== strpos( $source, 'lang="te"' )
+		&& false !== strpos( $source, 'lang="en"' ),
+	'Public directory renders language-tagged titles and descriptions'
 );
 
 $source = file_get_contents( dirname( __DIR__ ) . '/manainfo-citizen-services-toolkit.php' );
