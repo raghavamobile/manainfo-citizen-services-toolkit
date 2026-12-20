@@ -74,9 +74,9 @@ Test first on a staging site, not on the live website.
 
 ## Deployment and live test note (2026-12-20)
 
-Version 0.3.0 is installed and active on the live MANAINFO site. The public directory https://manainfo.com/citizen-services/ returns HTTP 200 and displays six services per page across two pages. The second page returns the remaining two entries. A MeeSeva search returns the matching service; a search for a non-existent term returns the no-results state. A search for “Telangana” with page 2 selected retains the search term and returns the matching second-page entry. The homepage and existing Services & Information page remain available.
+Version 0.4.0 is installed and active on the live MANAINFO site. The public directory https://manainfo.com/citizen-services/ returns HTTP 200 in Telugu, English and bilingual modes. All eight published service entries have separate Telugu and English title fields. Telugu and English searches each return the Bhu Bharati listing. The directory continues to display six entries per page across two pages, and the homepage remains available.
 
-The live directory has eight published service entries. Structural checks reported zero missing image alt attributes, zero empty links and zero links-to-nowhere. A staging environment was not available, so testing was performed on the live site. These checks do not replace full browser/device testing, a formal accessibility audit or an independent security review.
+The four localized title/description metadata fields are registered and editable. The eight existing full descriptions remain in their legacy shared content fields to preserve detailed procedures and official links; editors can add reviewed translations gradually. Empty localized fields fall back to legacy shared content. PHP syntax and contract tests passed on PHP 7.4 and PHP 8.3. A staging environment was not available, so the rollout was smoke-tested on the live site. These checks do not replace full browser/device testing, a formal accessibility audit, a complete WordPress integration test suite or an independent security review.
 
 ## Current limitations
 
