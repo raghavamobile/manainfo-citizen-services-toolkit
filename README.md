@@ -5,9 +5,9 @@ An open-source WordPress toolkit for publishing practical citizen-service inform
 **Website:** https://manainfo.com  
 **Repository:** https://github.com/raghavamobile/manainfo-citizen-services-toolkit
 
-## Status: early alpha (0.3.0)
+## Status: early alpha (0.4.0)
 
-Version 0.3.0 adds accessible shortcode pagination, unique search form IDs, bounded search input, strict review-date validation, HTTP/HTTPS-only official URLs, per-service REST metadata permissions and automated contract tests for PHP 7.4 and 8.3. Version 0.3.0 is merged into main and installed and active on the live MANAINFO WordPress site. The live directory uses six entries per page; checks confirmed page navigation, search filtering, no-results handling and HTTP 200 responses. This remains an early alpha.
+Version 0.3.0 adds accessible shortcode pagination, unique search form IDs, bounded search input, strict review-date validation, HTTP/HTTPS-only official URLs, per-service REST metadata permissions and automated contract tests for PHP 7.4 and 8.3. Version 0.4.0 adds separate Telugu and English service titles and descriptions, legacy-content fallback for existing records, and search across both language fields. It is being validated on a feature branch before live rollout; the live MANAINFO site remains on version 0.3.0 until the change is merged and deployed.
 
 ## Live directory
 
@@ -16,6 +16,9 @@ Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-ser
 ## Current functionality
 
 - Adds a **Citizen Services** content type in the WordPress dashboard.
+- Adds separate Telugu and English title and description fields for every service.
+- Keeps existing service records working by falling back to the shared WordPress title/content when translated fields are empty.
+- Searches legacy content and both language-specific titles and descriptions.
 - Stores eligibility, required documents, fee information, official application URL, and last-verified date for each service.
 - Exposes the service content type and registered service metadata through authenticated WordPress REST endpoints for authorized editors.
 - Provides the `[manainfo_services]` shortcode to display published service entries.
@@ -26,7 +29,7 @@ Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-ser
 - Runs PHP syntax and plugin contract checks on PHP 7.4 and 8.3.
 - Escapes displayed values and checks permissions/nonces when saving service metadata.
 
-The service text itself must be entered and maintained by the site editor. The plugin does not automatically translate content or verify government rules and links.
+The service text itself must be entered and maintained by the site editor. The plugin does not automatically translate content or verify government rules and links. Editors should review both language versions against the same current official source.
 
 ## Installation (development/testing)
 
@@ -46,6 +49,7 @@ See [docs/INSTALLATION.md](docs/INSTALLATION.md) for setup guidance, [docs/TEST-
 [manainfo_services per_page="20" language="te"]
 [manainfo_services per_page="20" language="en"]
 [manainfo_services per_page="10" show_search="no"]
+[manainfo_services per_page="10" language="te"]
 ```
 
 ## Project principles
