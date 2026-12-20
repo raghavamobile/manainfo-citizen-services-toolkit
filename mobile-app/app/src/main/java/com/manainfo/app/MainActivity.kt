@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @SuppressLint("SetJavaScriptEnabled")
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ManaInfoApp() {
     var telugu by remember { mutableStateOf(true) }
