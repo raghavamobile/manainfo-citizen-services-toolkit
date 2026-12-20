@@ -46,7 +46,7 @@ See docs/INSTALLATION.md for detailed instructions and a test checklist.
 [manainfo_services per_page="10" show_search="no"]
 [manainfo_services per_page="10" language="te"]
 
-The language attribute changes interface labels only. Service titles and body content must be written and maintained by the editor.
+The language attribute selects Telugu (`te`), English (`en`) or bilingual (`both`) titles and descriptions. The plugin does not automatically translate content. If a localized field is empty, it falls back to the legacy shared title or content.
 
 == Disclaimer ==
 
