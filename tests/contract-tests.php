@@ -221,7 +221,7 @@ mana_test_assert(
 $source = file_get_contents( dirname( __DIR__ ) . '/manainfo-citizen-services-toolkit.php' );
 
 mana_test_assert(
-	false !== strpos( $source, "get_post_meta( $post_id, '_mana_title_te', true )" )
+	false !== strpos( $source, "get_post_meta( " . '$post_id' . ", '_mana_title_te', true )" )
 		&& false !== strpos( $source, 'lang="te"' )
 		&& false !== strpos( $source, 'lang="en"' ),
 	'Public directory renders language-tagged titles and descriptions'
