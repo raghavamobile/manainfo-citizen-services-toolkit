@@ -7,7 +7,8 @@ Native Android application for https://manainfo.com.
 - Citizen-services, schemes, land/property, finance, tax, livestock, technology and study categories
 - Latest articles loaded from the public WordPress REST API
 - Article search through the WordPress REST API
-- Opens full guides and official resources in the device browser
+- Opens MANAINFO pages and linked HTTP/HTTPS resources inside the app WebView (does not launch Chrome for web links)
+- In-app back, forward, home, refresh and site search controls
 - Independent-information-site disclaimer
 
 ## Build
@@ -36,7 +37,7 @@ See [RELEASE-SIGNING.md](RELEASE-SIGNING.md) for the secure owner-managed upload
 5. Complete Play Console Data safety, content rating, target audience and app-access declarations truthfully.
 6. Publish only after owner approval and Google Play review.
 
-The current source is a functional starter, not a signed Play Store release. Push notifications, offline article storage, analytics, and a custom in-app PDF reader are planned follow-up features. The app requests Internet access only and does not ask users for Aadhaar, OTP, banking credentials or other sensitive personal data.
+The current source is a functional Android app build, not yet a signed Play Store release. Push notifications, offline article storage, analytics, and a custom in-app PDF reader are planned follow-up features. The app requests Internet access only and does not ask users for Aadhaar, OTP, banking credentials or other sensitive personal data.
 
 ## Content and API
 Public articles use the WordPress REST API at `/wp-json/wp/v2/posts`. If the site disables public REST API access, the feed will show a connection error until the site's administrator enables the public posts endpoint. Category links point to MANAINFO pages; update their destinations if the website's URL structure changes.
