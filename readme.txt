@@ -3,7 +3,7 @@ Contributors: raghavamobile
 Tags: citizen-services, telangana, meeseva, bilingual
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -15,7 +15,9 @@ MANAINFO Citizen Services Toolkit provides a WordPress content type for maintain
 
 Features:
 * Citizen Services content type in the WordPress dashboard.
-* Telugu and English descriptions entered by the editor.
+* Separate Telugu and English service titles and descriptions entered by the editor.
+* Legacy title/content fallback keeps existing service entries compatible.
+* Search matches legacy content and both language-specific title/description fields.
 * Service metadata fields for eligibility, required documents, fees, official links and review dates.
 * [manainfo_services] shortcode with keyword search.
 * Responsive service cards and bilingual interface labels.
@@ -42,6 +44,7 @@ See docs/INSTALLATION.md for detailed instructions and a test checklist.
 [manainfo_services per_page="20" language="te"]
 [manainfo_services per_page="20" language="en"]
 [manainfo_services per_page="10" show_search="no"]
+[manainfo_services per_page="10" language="te"]
 
 The language attribute changes interface labels only. Service titles and body content must be written and maintained by the editor.
 
@@ -50,6 +53,11 @@ The language attribute changes interface labels only. Service titles and body co
 This is an independent information resource and is not affiliated with any government department. Verify current requirements with the relevant official department or portal. Do not store Aadhaar numbers, passwords, OTPs, bank details or other sensitive personal information in service entries.
 
 == Changelog ==
+
+= 0.4.0 =
+* Add separate Telugu and English title and description fields.
+* Render Telugu, English or bilingual service content with legacy fallback.
+* Extend keyword search to both language-specific metadata fields.
 
 = 0.3.0 =
 * Add accessible previous/next pagination and unique search form identifiers.
