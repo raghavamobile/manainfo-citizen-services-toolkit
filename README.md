@@ -7,11 +7,7 @@ An open-source WordPress toolkit for publishing practical citizen-service inform
 
 ## Status: early alpha (0.2.0)
 
-The repository includes an initial WordPress plugin source file and project documentation. Version 0.2.0 is prepared for installation on the live MANAINFO WordPress site. An initial homepage smoke check returned HTTP 200 after activation. The service-entry workflow and shortcode output still need end-to-end testing with verified service content; this is an early alpha, not a stable production release.
-
-## Live directory
-
-Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-services/). The initial listings cover Telangana MeeSeva, Bhu Bharati, Registration & Stamps, ePanchayat, ePASS, Birth & Death Registration, eMunicipal, and the Income Tax e-Filing portal. Every listing points users to an official portal and states that requirements, fees and eligibility must be checked for the selected service.
+Version 0.2.0 is installed and active on the live MANAINFO WordPress site. The public [Citizen Services Directory](https://manainfo.com/citizen-services/) is published with eight initial service listings. Live checks confirmed HTTP 200, shortcode rendering and keyword filtering. This remains an early alpha; browser/device coverage, accessibility review and independent security testing are still limited.
 
 ## Live directory
 
