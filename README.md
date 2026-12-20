@@ -7,7 +7,7 @@ An open-source WordPress toolkit for publishing practical citizen-service inform
 
 ## Status: early alpha (0.1.0)
 
-The repository now includes an initial WordPress plugin source file and project documentation. The plugin provides an admin-managed service content type and a public shortcode listing. It is an early development version: it has **not** yet been tested on the live MANAINFO website, audited for production deployment, or released as a stable plugin.
+The repository includes an initial WordPress plugin source file and project documentation. Version 0.1.0 has been installed and activated on the live MANAINFO WordPress site. An initial homepage smoke check returned HTTP 200 after activation. The service-entry workflow and shortcode output still need end-to-end testing with verified service content; this is an early alpha, not a stable production release.
 
 ## Current functionality
 
