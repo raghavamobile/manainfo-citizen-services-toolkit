@@ -69,9 +69,9 @@ Test first on a staging site, not on the live website.
 
 ## Deployment and live test note (2026-12-20)
 
-Version 0.2.0 is installed and active on the live MANAINFO site. The public page https://manainfo.com/citizen-services/ returned HTTP 200 and rendered eight published service entries. A MeeSeva keyword search returned the matching entry, and a deliberately unmatched query returned the no-results state without an HTTP error. The existing Services & Information page now links to the directory.
+Version 0.3.0 is installed and active on the live MANAINFO site. The public directory https://manainfo.com/citizen-services/ returns HTTP 200 and displays six services per page across two pages. The second page returns the remaining two entries. A MeeSeva search returns the matching service; a search for a non-existent term returns the no-results state. A search for “Telangana” with page 2 selected retains the search term and returns the matching second-page entry. The homepage and existing Services & Information page remain available.
 
-A staging environment was not available for this site, so these checks were performed on the live site. They verify page delivery and basic shortcode behavior, not a full browser/device matrix or independent security audit.
+The live directory has eight published service entries. Structural checks reported zero missing image alt attributes, zero empty links and zero links-to-nowhere. A staging environment was not available, so testing was performed on the live site. These checks do not replace full browser/device testing, a formal accessibility audit or an independent security review.
 
 ## Current limitations
 
@@ -79,6 +79,6 @@ A staging environment was not available for this site, so these checks were perf
 - No service import or government API integration.
 - No user-facing application submission or document upload.
 - No automated verification of government rules, fees, or URLs.
-- No pagination controls in the initial shortcode.
+- No full WordPress integration test suite yet; the current CI contract tests use WordPress function stubs.
 - No independent penetration test or full cross-browser/device test has been completed.
 - The initial directory contains broad portal-level records; service-specific rules and document lists still require official-source review before being expanded.
