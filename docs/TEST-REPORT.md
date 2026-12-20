@@ -45,7 +45,7 @@
 7. Telangana eMunicipal / CDMA — https://emunicipal.telangana.gov.in/
 8. Income Tax e-Filing — https://www.incometax.gov.in/iec/foportal/
 
-The records use broad descriptions and point users to the relevant official portals. The Registration & Stamps listing was updated with the portal's current Section 98/property-dues notice; the eMunicipal and ePASS descriptions were expanded to match service menus shown on their official portals. Eligibility, required documents and fees are marked as service-specific where the official source does not provide one universal rule.
+The records use broad descriptions and point users to the relevant official portals. The Bhu Bharati listing records that the portal showed land records updated as on 19 December 2026 when checked on 20 December 2026. The Registration & Stamps listing was updated with the portal's current Section 98/property-dues notice; the eMunicipal and ePASS descriptions were expanded to match service menus shown on their official portals. Eligibility, required documents and fees are marked as service-specific where the official source does not provide one universal rule.
 
 ## Important live-source note
 
