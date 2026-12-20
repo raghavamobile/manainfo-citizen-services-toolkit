@@ -31,6 +31,7 @@
 | MeeSeva keyword query | Returned the matching MeeSeva entry |
 | Deliberately unmatched keyword | Returned the no-results page state; HTTP response remained 200 |
 | Existing Services & Information page | Updated with a link to the directory |
+| Primary/mobile menu | Directory link added under Important Links |
 | Directory structure audit | 0 missing image alt attributes, 0 empty links, 0 links-to-nowhere reported |
 
 ## Initial service entries
@@ -44,7 +45,7 @@
 7. Telangana eMunicipal / CDMA — https://emunicipal.telangana.gov.in/
 8. Income Tax e-Filing — https://www.incometax.gov.in/iec/foportal/
 
-The records use broad descriptions and point users to the relevant official portals. Eligibility, required documents and fees are marked as service-specific where the official source does not provide one universal rule.
+The records use broad descriptions and point users to the relevant official portals. The Registration & Stamps listing was updated with the portal's current Section 98/property-dues notice; the eMunicipal and ePASS descriptions were expanded to match service menus shown on their official portals. Eligibility, required documents and fees are marked as service-specific where the official source does not provide one universal rule.
 
 ## Important live-source note
 
