@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="manainfo_navy">#12345A</color>
+    <color name="manainfo_gold">#F4B942</color>
+    <color name="manainfo_white">#FFFFFF</color>
+</resources>
