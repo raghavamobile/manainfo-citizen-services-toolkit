@@ -7,11 +7,11 @@ An open-source WordPress toolkit for publishing practical citizen-service inform
 
 ## Status: early alpha (0.3.0)
 
-Version 0.3.0 adds accessible shortcode pagination, unique search form IDs, bounded search input, strict review-date validation, HTTP/HTTPS-only official URLs, per-service REST metadata permissions and automated contract tests for PHP 7.4 and 8.3. The live MANAINFO site is currently running version 0.2.0; version 0.3.0 will be deployed after its CI checks pass. This remains an early alpha.
+Version 0.3.0 adds accessible shortcode pagination, unique search form IDs, bounded search input, strict review-date validation, HTTP/HTTPS-only official URLs, per-service REST metadata permissions and automated contract tests for PHP 7.4 and 8.3. Version 0.3.0 is merged into main and installed and active on the live MANAINFO WordPress site. The live directory uses six entries per page; checks confirmed page navigation, search filtering, no-results handling and HTTP 200 responses. This remains an early alpha.
 
 ## Live directory
 
-Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-services/). The initial listings cover Telangana MeeSeva, Bhu Bharati, Registration & Stamps, ePanchayat, ePASS, Birth & Death Registration, eMunicipal, and the Income Tax e-Filing portal. Every listing points users to an official portal and advises them to confirm service-specific requirements, fees and eligibility.
+Visit the [MANAINFO Citizen Services Directory](https://manainfo.com/citizen-services/), now showing six services per page with Previous/Next navigation. The initial listings cover Telangana MeeSeva, Bhu Bharati, Registration & Stamps, ePanchayat, ePASS, Birth & Death Registration, eMunicipal, and the Income Tax e-Filing portal. Every listing points users to an official portal and advises them to confirm service-specific requirements, fees and eligibility.
 
 ## Current functionality
 
