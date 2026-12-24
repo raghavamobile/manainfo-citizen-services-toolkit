@@ -65,7 +65,7 @@ MANAINFO is an independent information resource, not a government website and no
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/CONTENT-MODEL.md](docs/CONTENT-MODEL.md). Contributions that change government-service facts should cite an official source and include a verification date.
+Read [CONTRIBUTING.md](CONTRIBUTING.md), the [Community Onboarding Guide](docs/COMMUNITY-ONBOARDING.md), [Good First Contribution Ideas](docs/GOOD-FIRST-ISSUES.md), and [docs/CONTENT-MODEL.md](docs/CONTENT-MODEL.md). See [SUPPORT.md](SUPPORT.md) for help and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations. Contributions that change government-service facts should cite an official source and include a verification date.
 
 ## License
 
