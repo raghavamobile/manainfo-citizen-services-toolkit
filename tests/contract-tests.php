@@ -2,8 +2,11 @@
 /**
  * Lightweight contract tests for the MANAINFO Citizen Services Toolkit.
  *
- * This harness tests plugin registration, metadata authorization and
- * sanitizers without requiring a full WordPress installation.
+ * This harness tests plugin registration, metadata authorization,
+ * sanitizers and bilingual fallback rendering without requiring a full
+ * WordPress installation.
+ *
+ * Run with: php tests/contract-tests.php
  */
 
 error_reporting( E_ALL );
@@ -100,6 +103,130 @@ class Mana_Test_WPDB {
 }
 
 $GLOBALS['wpdb'] = new Mana_Test_WPDB();
+
+/*
+ * Stubs for rendering the [manainfo_services] shortcode against fixture
+ * posts, so bilingual fallback behavior is tested end to end.
+ */
+$GLOBALS['mana_test_posts']   = array();
+$GLOBALS['mana_test_current'] = null;
+
+class WP_Query {
+	public $max_num_pages = 1;
+	private $index = 0;
+
+	public function have_posts() {
+		return $this->index < count( $GLOBALS['mana_test_posts'] );
+	}
+
+	public function the_post() {
+		$GLOBALS['mana_test_current'] = $GLOBALS['mana_test_posts'][ $this->index ];
+		$this->index++;
+	}
+}
+
+function shortcode_atts( $defaults, $atts, $shortcode = '' ) {
+	return array_merge( $defaults, is_array( $atts ) ? $atts : array() );
+}
+
+function sanitize_key( $key ) {
+	return strtolower( preg_replace( '/[^a-zA-Z0-9_\-]/', '', (string) $key ) );
+}
+
+function absint( $value ) {
+	return abs( (int) $value );
+}
+
+function wp_unslash( $value ) {
+	return $value;
+}
+
+function get_the_ID() {
+	return $GLOBALS['mana_test_current']['ID'];
+}
+
+function get_the_title() {
+	return $GLOBALS['mana_test_current']['title'];
+}
+
+function get_the_content() {
+	return $GLOBALS['mana_test_current']['content'];
+}
+
+function has_excerpt() {
+	return '' !== $GLOBALS['mana_test_current']['excerpt'];
+}
+
+function get_the_excerpt() {
+	return $GLOBALS['mana_test_current']['excerpt'];
+}
+
+function get_post_meta( $post_id, $meta_key, $single = false ) {
+	foreach ( $GLOBALS['mana_test_posts'] as $post ) {
+		if ( $post['ID'] === $post_id && isset( $post['meta'][ $meta_key ] ) ) {
+			return $post['meta'][ $meta_key ];
+		}
+	}
+	return '';
+}
+
+function esc_html( $text ) {
+	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
+}
+
+function esc_attr( $text ) {
+	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
+}
+
+function esc_url( $url ) {
+	return esc_url_raw( $url );
+}
+
+function wp_unique_id( $prefix = '' ) {
+	static $counter = 0;
+	return $prefix . ( ++$counter );
+}
+
+function get_permalink() {
+	return 'https://example.test/services/';
+}
+
+function remove_query_arg( $keys ) {
+	return get_permalink();
+}
+
+function add_query_arg( $key, $value, $url ) {
+	return $url . '?' . $key . '=' . $value;
+}
+
+function wp_kses_post( $text ) {
+	return $text;
+}
+
+function apply_filters( $hook, $value ) {
+	return $value;
+}
+
+function wp_reset_postdata() {
+	$GLOBALS['mana_test_current'] = null;
+	return true;
+}
+
+function wp_style_is( $handle, $list = 'enqueued' ) {
+	return false;
+}
+
+function wp_register_style( $handle, $src, $deps = array(), $ver = false ) {
+	return true;
+}
+
+function wp_enqueue_style( $handle ) {
+	return true;
+}
+
+function wp_add_inline_style( $handle, $css ) {
+	return true;
+}
 
 function mana_test_assert( $condition, $message ) {
 	if ( ! $condition ) {
@@ -230,7 +357,7 @@ mana_test_assert(
 $source = file_get_contents( dirname( __DIR__ ) . '/manainfo-citizen-services-toolkit.php' );
 
 mana_test_assert(
-	false !== strpos( $source, "'paged'               => $current_page" )
+	false !== strpos( $source, "'paged'               => " . '$current_page' )
 		&& false !== strpos( $source, "'no_found_rows'       => false" ),
 	'Shortcode query enables accurate pagination'
 );
@@ -250,6 +377,119 @@ mana_test_assert(
 mana_test_assert(
 	false !== strpos( $source, "array( '0', 'false', 'no', 'off' )" ),
 	'Search visibility accepts common false values consistently'
+);
+
+/*
+ * Bilingual fallback: localized Telugu/English fields win when present,
+ * and the legacy WordPress title/content is used when they are empty.
+ */
+function mana_test_render( $plugin, $post, $language ) {
+	$GLOBALS['mana_test_posts'] = array( $post );
+	return $plugin->render_services_shortcode(
+		array(
+			'language'    => $language,
+			'show_search' => 'no',
+		)
+	);
+}
+
+$bilingual_post = array(
+	'ID'      => 301,
+	'title'   => 'LEGACY-TITLE',
+	'content' => 'LEGACY-CONTENT',
+	'excerpt' => 'LEGACY-EXCERPT',
+	'meta'    => array(
+		'_mana_title_te'       => 'TE-TITLE',
+		'_mana_title_en'       => 'EN-TITLE',
+		'_mana_description_te' => 'TE-DESCRIPTION',
+		'_mana_description_en' => 'EN-DESCRIPTION',
+	),
+);
+
+$html = mana_test_render( $plugin, $bilingual_post, 'both' );
+mana_test_assert(
+	false !== strpos( $html, '<span lang="te">TE-TITLE</span>' )
+		&& false !== strpos( $html, '<span lang="en">EN-TITLE</span>' )
+		&& false !== strpos( $html, 'lang="te">TE-DESCRIPTION</div>' )
+		&& false !== strpos( $html, 'lang="en">EN-DESCRIPTION</div>' ),
+	'Both languages render their localized title and description'
+);
+mana_test_assert(
+	false === strpos( $html, 'LEGACY-TITLE' ) && false === strpos( $html, 'LEGACY-CONTENT' ),
+	'Legacy title and content stay hidden when localized fields are present'
+);
+
+$html = mana_test_render( $plugin, $bilingual_post, 'te' );
+mana_test_assert(
+	false !== strpos( $html, 'TE-TITLE' ) && false !== strpos( $html, 'TE-DESCRIPTION' )
+		&& false === strpos( $html, 'EN-TITLE' ) && false === strpos( $html, 'EN-DESCRIPTION' ),
+	'Telugu view shows only the Telugu title and description'
+);
+
+$html = mana_test_render( $plugin, $bilingual_post, 'en' );
+mana_test_assert(
+	false !== strpos( $html, 'EN-TITLE' ) && false !== strpos( $html, 'EN-DESCRIPTION' )
+		&& false === strpos( $html, 'TE-TITLE' ) && false === strpos( $html, 'TE-DESCRIPTION' ),
+	'English view shows only the English title and description'
+);
+
+$telugu_only_post = $bilingual_post;
+$telugu_only_post['meta']['_mana_title_en']       = '';
+$telugu_only_post['meta']['_mana_description_en'] = '';
+
+$html = mana_test_render( $plugin, $telugu_only_post, 'both' );
+mana_test_assert(
+	false !== strpos( $html, 'TE-TITLE' ) && false !== strpos( $html, 'TE-DESCRIPTION' )
+		&& false === strpos( $html, 'lang="en"' ),
+	'Empty English fields render no English title or description in both view'
+);
+
+$html = mana_test_render( $plugin, $telugu_only_post, 'en' );
+mana_test_assert(
+	false !== strpos( $html, 'LEGACY-TITLE' ) && false !== strpos( $html, 'LEGACY-CONTENT' )
+		&& false === strpos( $html, 'TE-TITLE' ),
+	'English view falls back to legacy title and content when English fields are empty'
+);
+
+$english_only_post = $bilingual_post;
+$english_only_post['meta']['_mana_title_te']       = '';
+$english_only_post['meta']['_mana_description_te'] = '';
+
+$html = mana_test_render( $plugin, $english_only_post, 'te' );
+mana_test_assert(
+	false !== strpos( $html, 'LEGACY-TITLE' ) && false !== strpos( $html, 'LEGACY-CONTENT' )
+		&& false === strpos( $html, 'EN-TITLE' ),
+	'Telugu view falls back to legacy title and content when Telugu fields are empty'
+);
+
+$legacy_only_post = array(
+	'ID'      => 302,
+	'title'   => 'LEGACY-TITLE',
+	'content' => 'LEGACY-CONTENT',
+	'excerpt' => 'LEGACY-EXCERPT',
+	'meta'    => array(
+		'_mana_title_te'       => '',
+		'_mana_title_en'       => '',
+		'_mana_description_te' => '',
+		'_mana_description_en' => '',
+	),
+);
+
+foreach ( array( 'both', 'te', 'en' ) as $language ) {
+	$html = mana_test_render( $plugin, $legacy_only_post, $language );
+	mana_test_assert(
+		false !== strpos( $html, 'LEGACY-TITLE' ) && false !== strpos( $html, 'LEGACY-CONTENT' ),
+		'Empty localized fields fall back to legacy title and content (' . $language . ')'
+	);
+}
+
+$excerpt_only_post            = $legacy_only_post;
+$excerpt_only_post['content'] = '';
+
+$html = mana_test_render( $plugin, $excerpt_only_post, 'both' );
+mana_test_assert(
+	false !== strpos( $html, 'LEGACY-EXCERPT' ),
+	'Legacy excerpt is used when localized descriptions and content are empty'
 );
 
 echo PHP_EOL . "All MANAINFO plugin contract tests passed." . PHP_EOL;
